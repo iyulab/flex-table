@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- Escape inside an open date-picker calendar is left to the calendar on Chrome and Edge 90–124. Those engines publish the
+  picker's open state as `--open` (a plain name is refused), which the table did not read, so it treated the calendar as
+  closed. Behaviour on Chrome and Edge 125+, Firefox and Safari is unchanged.
+
 ## [0.80.0] - 2026-11-18
 
 ### Fixed
