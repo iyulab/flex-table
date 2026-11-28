@@ -4,6 +4,11 @@
 
 ### Fixed
 
+- **Opening a `select` cell editor and leaving it no longer writes the first option.** A cell whose value no option holds — an
+  empty cell, or a value that is not in the list — showed the first option as chosen, so leaving the editor (or pressing
+  `Enter`) stored it, and picking that option was no change. The editor now starts with nothing chosen, an untouched editor
+  keeps the cell's value, and every option can be picked. A text value under a number option (`'2'` under `2`) is also kept
+  as it is until another option is picked.
 - Escape inside an open date-picker calendar is left to the calendar on Chrome and Edge 90–124. Those engines publish the
   picker's open state as `--open` (a plain name is refused), which the table did not read, so it treated the calendar as
   closed. Behaviour on Chrome and Edge 125+, Firefox and Safari is unchanged.

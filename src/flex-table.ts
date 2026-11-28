@@ -2184,6 +2184,14 @@ export class FlexTable extends LitElement {
     if (col.type === 'select') {
       const sel = this.shadowRoot?.querySelector('select.ft-editor') as HTMLSelectElement | null;
       if (sel) {
+        // Still showing the text of the value it opened with, which no option holds as is (nothing chosen, or a
+        // `'1'` cell under a `1` option): nothing was picked, so the cell keeps its value.
+        const original = this._editing.current.originalValue;
+        const held = col.options?.some(o => (typeof o === 'string' ? o : o.value) === original);
+        if (!held && sel.value === String(original ?? '')) {
+          this._cancelEdit();
+          return;
+        }
         const opt = col.options?.find((o): o is { label: string; value: unknown } =>
           typeof o !== 'string' && String(o.value) === sel.value
         );
@@ -4043,19 +4051,17 @@ export class FlexTable extends LitElement {
     }
 
     if (col.type === 'select' && col.options && col.options.length > 0) {
-      const opts = col.options;
-      const isStringArray = typeof opts[0] === 'string';
+      const shown = String(value ?? '');
+      const choices = col.options.map(o => typeof o === 'string' ? { value: o as unknown, label: o } : o);
+      const isChosen = (option: unknown) => option === value || String(option) === shown;
       return html`
         <select class="ft-editor" aria-label=${col.label}
           @keydown=${this._onEditorKeyDown}
           @blur=${this._onEditorBlur}
           @change=${() => this._commitEdit()}>
-          ${isStringArray
-            ? (opts as string[]).map(o => html`<option value=${o} ?selected=${o === value}>${o}</option>`)
-            : (opts as { label: string; value: unknown }[]).map(o =>
-                html`<option value=${String(o.value)} ?selected=${o.value === value}>${o.label}</option>`
-              )
-          }
+          <!-- A value no option holds shows nothing chosen: otherwise the first option looks chosen, leaving the editor writes it and picking it is no change. -->
+          ${choices.some(o => isChosen(o.value)) ? nothing : html`<option value=${shown} selected disabled hidden></option>`}
+          ${choices.map(o => html`<option value=${String(o.value)} ?selected=${isChosen(o.value)}>${o.label}</option>`)}
         </select>
       `;
     }
