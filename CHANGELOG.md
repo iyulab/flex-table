@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- **Coloured text is readable in the dark theme.** The active filter icon, hovered menu items, boolean marks, the error and
+  drop messages and the coloured number formats used the colour the theme makes for surfaces, which as text on the dark
+  page reaches a contrast of 2.7 to 3.8. `--ft-active-color`, `--ft-bool-color`, `--ft-drop-color` and
+  `--ft-invalid-color` now default to the text step (`--u-primary-color-strong`, `--u-danger-color-strong`; 4.8 or more),
+  so in the light theme they are slightly darker. A value you set yourself is used as before. If you rebrand with
+  `--u-primary-color` alone, set `--u-primary-color-strong` too, or use `Theme.accent(seed)`, which derives both.
+
 ## [0.80.2] - 2026-12-04
 
 ### Fixed

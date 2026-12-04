@@ -10,9 +10,9 @@ let table: FlexTable;
 afterEach(() => { table?.remove(); });
 
 describe('number format section color', () => {
-  it('🔴a negative in a [Red] section shows (1,234) in --u-danger-color; a positive keeps the text color', async () => {
+  it('🔴a negative in a [Red] section shows (1,234) in --u-danger-color-strong; a positive keeps the text color', async () => {
     table = document.createElement('flex-table') as FlexTable;
-    table.style.cssText = 'display:block;width:400px;height:200px;--u-danger-color: rgb(200, 10, 20); color: rgb(30, 30, 30)';
+    table.style.cssText = 'display:block;width:400px;height:200px;--u-danger-color-strong: rgb(200, 10, 20); color: rgb(30, 30, 30)';
     document.body.appendChild(table);
     table.columns = [{ key: 'amt', label: 'Amt', type: 'number', width: 160, format: '#,##0;[Red](#,##0)' }];
     table.data = [{ amt: -1234 }, { amt: 1234 }];

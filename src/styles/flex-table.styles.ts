@@ -37,10 +37,10 @@ export const flexTableStyles = css`
        light.css) — 두 테마 다 늘 선언돼 있으므로 폴백 리터럴은 시트 미로드 시에만
        쓰인다(다른 토큰들과 같은 관례). */
     --ft-row-odd-hover-bg: var(--u-bg-color-raised-hover, #F5F5F5);
-    --ft-active-color: var(--u-primary-color, #1976D2);
+    --ft-active-color: var(--u-primary-color-strong, #1565C0);
     --ft-selection-bg: var(--u-primary-bg-color, #E3F2FD);
     --ft-selection-color: var(--u-selection-color, #1976D2);
-    --ft-bool-color: var(--u-primary-color, #1976D2);
+    --ft-bool-color: var(--u-primary-color-strong, #1565C0);
     --ft-sort-indicator-color: var(--u-txt-color-weak, #616161);
     --ft-editor-bg: var(--u-input-bg-color, #FFFFFF);
     /* #999 was 2.85 against --ft-bg (#fff); AA needs 4.5. The dark value (#9aa0a6 on
@@ -55,9 +55,9 @@ export const flexTableStyles = css`
        아래에 있고 그것이 비쳐야 "어느 행의 어떤 셀"인지 읽힌다. 그래서 면 토큰
        (--u-*-bg-color)이 아니라 **상태 색에서 알파를 뽑는다** — 부수 효과로 두 테마
        모두에서 성립하므로 아래 다크 블록에 이 셋을 다시 적을 필요가 없다. */
-    --ft-invalid-color: var(--u-danger-color, #D32F2F);
+    --ft-invalid-color: var(--u-danger-color-strong, #C62828);
     --ft-invalid-bg: color-mix(in srgb, var(--ft-invalid-color) 8%, transparent);
-    --ft-drop-color: var(--u-primary-color, #1976D2);
+    --ft-drop-color: var(--u-primary-color-strong, #1565C0);
     --ft-drop-bg: color-mix(in srgb, var(--ft-drop-color) 15%, transparent);
     --ft-find-color: var(--u-warning-color, #FDD835);
     --ft-find-bg: color-mix(in srgb, var(--ft-find-color) 25%, transparent);
@@ -82,10 +82,10 @@ export const flexTableStyles = css`
       --ft-row-odd-bg: var(--u-bg-color-raised, #FAFAFA);
       --ft-row-hover-bg: var(--u-bg-color-hover, #F5F5F5);
       --ft-row-odd-hover-bg: var(--u-bg-color-raised-hover, #F5F5F5);
-      --ft-active-color: var(--u-primary-color, #1976D2);
+      --ft-active-color: var(--u-primary-color-strong, #1565C0);
       --ft-selection-bg: var(--u-primary-bg-color, #E3F2FD);
       --ft-selection-color: var(--u-selection-color, #1976D2);
-      --ft-bool-color: var(--u-primary-color, #1976D2);
+      --ft-bool-color: var(--u-primary-color-strong, #1565C0);
       --ft-sort-indicator-color: var(--u-txt-color-weak, #616161);
       --ft-editor-bg: var(--u-input-bg-color, #FFFFFF);
       --ft-empty-color: var(--u-txt-color-weak, #616161);
@@ -104,10 +104,10 @@ export const flexTableStyles = css`
     --ft-row-odd-bg: var(--u-bg-color-raised, #FAFAFA);
     --ft-row-hover-bg: var(--u-bg-color-hover, #F5F5F5);
     --ft-row-odd-hover-bg: var(--u-bg-color-raised-hover, #F5F5F5);
-    --ft-active-color: var(--u-primary-color, #1976D2);
+    --ft-active-color: var(--u-primary-color-strong, #1565C0);
     --ft-selection-bg: var(--u-primary-bg-color, #E3F2FD);
     --ft-selection-color: var(--u-selection-color, #1976D2);
-    --ft-bool-color: var(--u-primary-color, #1976D2);
+    --ft-bool-color: var(--u-primary-color-strong, #1565C0);
     --ft-sort-indicator-color: var(--u-txt-color-weak, #616161);
     --ft-editor-bg: var(--u-input-bg-color, #FFFFFF);
     --ft-empty-color: var(--u-txt-color-weak, #616161);
@@ -408,9 +408,9 @@ export const flexTableStyles = css`
   .ft-cell.ft-align-end { text-align: end; }
   .ft-bool { color: var(--ft-bool-color); }
   /* 숫자 서식 섹션의 색([Red] · [Green] · [Blue] · [Yellow]) — 테마 상태 색으로 */
-  .ft-format-tone[data-tone='danger'] { color: var(--u-danger-color, #D32F2F); }
-  .ft-format-tone[data-tone='success'] { color: var(--u-success-color, #2E7D32); }
-  .ft-format-tone[data-tone='info'] { color: var(--u-info-color, #1976D2); }
+  .ft-format-tone[data-tone='danger'] { color: var(--u-danger-color-strong, #C62828); }
+  .ft-format-tone[data-tone='success'] { color: var(--u-success-color-strong, #1B5E20); }
+  .ft-format-tone[data-tone='info'] { color: var(--u-info-color-strong, #1565C0); }
   .ft-format-tone[data-tone='warning'] { color: var(--u-warning-color-strong, #8A4A00); }
 
   /* 빈 상태 · 오류 문구는 표(호스트)의 보이는 폭에 서서 가로로 굴려도 그 자리에 머문다 — 머리글이 넓은 표에서 오른쪽으로 굴린 채
@@ -945,9 +945,10 @@ export const flexTableStyles = css`
     flex-shrink: 0;
   }
 
+  /* 활성 색은 바탕 위의 글자 · 선으로 고른 단이다 — 그 위에는 바탕색을 얹어야 두 테마에서 같은 대비가 남는다(흰 글자는 다크 3.5). */
   .ft-hidden-col-indicator:hover {
     background: var(--ft-active-color);
-    color: white;
+    color: var(--ft-bg);
   }
 
   /* Body context menu */
@@ -1045,8 +1046,8 @@ export const flexTableStyles = css`
   }
 
   .ft-comment-popup-save {
-    background: var(--ft-active-color, #3b82f6);
-    color: #fff;
+    background: var(--ft-active-color);
+    color: var(--ft-bg);
     border-color: transparent;
   }
 

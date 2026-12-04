@@ -519,10 +519,12 @@ All colors and styles are customizable via CSS custom properties.
 the `@iyulab/components` design tokens, so if you already load that token sheet the table
 follows your brand with no per-table configuration:
 
-```css
-:root { --u-primary-color: #7b1fa2; }   /* the table's accent, selection and boolean
-                                           markers follow — so do the buttons and shell */
+```ts
+import { Theme } from '@iyulab/components';
+Theme.accent('#7b1fa2');   // the table's accent, selection and boolean markers follow — so do the buttons and shell
 ```
+
+In CSS alone, set both steps: `--u-primary-color` (surfaces) and `--u-primary-color-strong` (text and lines on the page).
 
 Override an individual `--ft-*` when you want the table to differ from the rest of the app:
 
@@ -547,15 +549,15 @@ flex-table {
   --ft-empty-color: #5f6368;         /* --u-txt-color-weak */
 
   /* Accent */
-  --ft-active-color: #1a73e8;        /* --u-primary-color */
+  --ft-active-color: #1a73e8;        /* --u-primary-color-strong */
   --ft-selection-bg: #e8f0fe;        /* --u-primary-bg-color */
   --ft-selection-color: #1a73e8;     /* --u-selection-color — the row checkboxes */
-  --ft-bool-color: #2196f3;          /* --u-primary-color */
+  --ft-bool-color: #2196f3;          /* --u-primary-color-strong */
 
   /* State overlays — these are translucent on purpose, so the row striping and
      selection underneath stay visible. Set the *-color and the background follows. */
-  --ft-invalid-color: #d93025;       /* --u-danger-color */
-  --ft-drop-color: #1a73e8;          /* --u-primary-color */
+  --ft-invalid-color: #d93025;       /* --u-danger-color-strong */
+  --ft-drop-color: #1a73e8;          /* --u-primary-color-strong */
   --ft-find-color: #f9a825;          /* --u-warning-color */
 }
 ```

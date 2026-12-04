@@ -20,7 +20,7 @@ shadow root sets `--ft-outline: none` on it instead (`::part` cannot reach a slo
 ## Theming
 
 Every `--ft-*` color falls back to an `@iyulab/components` design token, so loading that token sheet
-makes the grid follow the app theme (e.g. `:root { --u-primary-color: #7b1fa2; }`). Without the sheet,
+makes the grid follow the app theme and its accent (`Theme.accent('#7b1fa2')`; in CSS set both `--u-primary-color` and `--u-primary-color-strong`). Without the sheet,
 literal fallbacks and the built-in dark theme (`prefers-color-scheme` or `theme="dark"`) still apply.
 
 Override individual properties to make the table differ from the rest of the app:
