@@ -1473,8 +1473,10 @@ export class FlexTable extends LitElement {
     return this._columnWidths.get(key);
   }
 
-  /** Content widths of the columns that declare no `width`, measured once when their rows are first drawn. */
+  /** Content widths of the columns that declare no `width`, measured when their rows are first drawn (and again if a font arrives). */
   private _autoWidths = new Map<string, number>();
+  /** What each auto width was read from: the text drawn, and whether a font was still loading — decides if a font that arrives later re-reads it. */
+  private _autoReadings = new Map<string, { text: string; fontsPending: boolean }>();
   /** Spare width each `grow` column takes in this layout — recomputed with the column offsets. */
   private _growExtra = new Map<string, number>();
 
@@ -1502,27 +1504,48 @@ export class FlexTable extends LitElement {
    * Sizes the columns that declare no `width` to their header and rendered rows (up to `AUTO_MAX_COL_WIDTH`). Each is
    * measured once, the first time it has rows on screen — later data does not move it. A column with nothing measurable
    * (no layout, nothing rendered) keeps the default and is tried again on the next render.
+   *
+   * `fontsArrived` reads the measured columns again, and only widens them: a width read in the fallback font is too
+   * narrow for the same text in the font that replaced it. Text the first reading did not see does not count (it would
+   * be later data moving the column), unless that reading was taken while fonts were still loading.
    */
-  private _measureAutoColumns(): void {
+  private _measureAutoColumns(fontsArrived = false): void {
     const root = this.shadowRoot;
     if (!root || this.data.length === 0) return;
-    const pending: { key: string; cells: HTMLElement[] }[] = [];
+    const pending: { key: string; cells: HTMLElement[]; text: string }[] = [];
     this.visibleColumns.forEach((col, i) => {
-      if (col.width != null || this._columnWidths.has(col.key) || this._autoWidths.has(col.key)) return;
+      if (col.width != null || this._columnWidths.has(col.key) || this._autoWidths.has(col.key) !== fontsArrived) return;
       const body = [...root.querySelectorAll<HTMLElement>(`.ft-cell[data-col-index="${i}"]:not(.ft-editing)`)];
       if (body.length === 0) return;
       const header = root.querySelector<HTMLElement>(`.ft-header-cell[data-col-index="${i}"]`);
-      pending.push({ key: col.key, cells: header ? [header, ...body] : body });
+      const cells = header ? [header, ...body] : body;
+      const text = cells.map(cell => cell.textContent).join('\n');
+      const last = this._autoReadings.get(col.key);
+      if (last && !last.fontsPending && last.text !== text) return;
+      pending.push({ key: col.key, cells, text });
     });
     if (pending.length === 0) return;
     let measured = false;
     naturalWidths(pending.map(p => p.cells)).forEach((width, i) => {
       if (width <= 0) return;
-      this._autoWidths.set(pending[i].key, Math.min(AUTO_MAX_COL_WIDTH, width));
+      const { key, text } = pending[i];
+      // Read after the layout above — laying the text out is what starts a font's load.
+      this._autoReadings.set(key, { text, fontsPending: document.fonts?.status === 'loading' });
+      const next = Math.min(AUTO_MAX_COL_WIDTH, width);
+      if (next <= (this._autoWidths.get(key) ?? 0)) return;
+      this._autoWidths.set(key, next);
       measured = true;
     });
     if (measured) this.requestUpdate();
   }
+
+  /** `loading` + `ready`, not `loadingdone`: WebKit does not fire the latter. */
+  private _onFontsLoading = (): void => {
+    document.fonts?.ready?.then(async () => {
+      await this.updateComplete;
+      if (this._autoWidths.size > 0) this._measureAutoColumns(true);
+    }, () => {});
+  };
 
   private get headerHeight(): number {
     return this.rowHeight + 8;
@@ -1606,6 +1629,9 @@ export class FlexTable extends LitElement {
     }
     this.setAttribute('role', 'grid');
     window.addEventListener('resize', this._onWindowResize);
+    document.fonts?.addEventListener?.('loading', this._onFontsLoading);
+    // A load under way now, or one that ran while the table was out of the page, was not heard.
+    if (this.hasUpdated || document.fonts?.status === 'loading') this._onFontsLoading();
 
     // ResizeObserver — host의 client size 변화만 감시.
     // 이전 구현은 `updated()`에서 매번 _measureViewport()를 호출하여 @state를 갱신했는데,
@@ -1644,6 +1670,7 @@ export class FlexTable extends LitElement {
       this._hostResizeObserver = null;
     }
     window.removeEventListener('resize', this._onWindowResize);
+    document.fonts?.removeEventListener?.('loading', this._onFontsLoading);
   }
 
   protected firstUpdated(): void {
@@ -1756,7 +1783,11 @@ export class FlexTable extends LitElement {
     if (changedProperties.has('columns')) {
       // 측정한 폭은 열 열쇠에 붙는다 — 새 배열이 같은 열을 다시 실어도 다시 재지 않는다(데이터마다 폭이 흔들리지 않게).
       const auto = new Set(this.columns.filter(c => c.width == null).map(c => c.key));
-      for (const key of this._autoWidths.keys()) if (!auto.has(key)) this._autoWidths.delete(key);
+      for (const key of this._autoWidths.keys()) {
+        if (auto.has(key)) continue;
+        this._autoWidths.delete(key);
+        this._autoReadings.delete(key);
+      }
     }
     this._updateColOffsets();
     this._selection.setDimensions(this._visibleRowCount, this.visibleColumns.length);

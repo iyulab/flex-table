@@ -85,8 +85,8 @@ export interface ColumnDefinition<T = DataRow> {
   type?: ColumnType;
   /**
    * Column width in pixels. Omitted, the column sizes itself to its header and the first rows it renders — measured
-   * once, when rows are first drawn, up to 320px (a longer value is cut with an ellipsis). A width the user sets by
-   * resizing or auto-fit takes precedence over both.
+   * once, when rows are first drawn, up to 320px (a longer value is cut with an ellipsis); a web font that arrives
+   * later widens it if the text needs more. A width the user sets by resizing or auto-fit takes precedence over both.
    */
   width?: number;
   /**

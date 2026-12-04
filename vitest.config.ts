@@ -1,5 +1,20 @@
 import { defineConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
+import { readFileSync } from 'node:fs';
+
+/** `/slow-font.ttf?ms=<n>` — a web font that arrives late, as on a first visit over a slow line. */
+const slowFont = {
+  name: 'slow-font',
+  configureServer(server: { middlewares: { use(path: string, handler: (req: { url?: string }, res: { setHeader(k: string, v: string): void; end(body: Uint8Array): void }) => void): void } }) {
+    server.middlewares.use('/slow-font.ttf', (req, res) => {
+      const ms = Number(new URL(req.url ?? '/', 'http://localhost').searchParams.get('ms') ?? 0);
+      setTimeout(() => {
+        res.setHeader('Content-Type', 'font/ttf');
+        res.end(readFileSync(new URL('./tests/browser/fixtures/wide.ttf', import.meta.url)));
+      }, ms);
+    });
+  },
+};
 
 // - unit:    src/**/*.test.ts. jsdom 에서 돈다.
 // - browser: **jsdom 이 원리적으로 볼 수 없는 것**을 측정한다.
@@ -25,6 +40,7 @@ export default defineConfig({
         },
       },
       {
+        plugins: [slowFont],
         test: {
           name: 'browser',
           // 직렬 — 파일마다 브라우저 페이지가 함께 뜨면 여유 메모리가 바닥나 시험이 «timed out waiting for click»·
@@ -46,12 +62,13 @@ export default defineConfig({
         },
       },
       {
-        // WebKit 표본 — 엔진 차이가 알려진 축(키보드 · 편집 초점 · 선택)만. 편집 루프(`npm test`)가 아니라 게시 전 전체 검증에서
+        plugins: [slowFont],
+        // WebKit 표본 — 엔진 차이가 알려진 축(키보드 · 편집 초점 · 선택 · 글꼴 도착)만. 편집 루프(`npm test`)가 아니라 게시 전 전체 검증에서
         // `npm run test:webkit` 으로 돈다. 대상 밖: 클립보드(시험이 Chromium 의 copy · paste 이벤트 경로를 단언한다 — Safari 는 선택 없이
         // copy 를 내지 않아 다른 경로를 탄다) · 날짜 편집기(headless WebKit 프레임에서 달력 입력 클릭이 «보이게 스크롤» 에서 멈춘다) · IME(CDP).
         test: {
           name: 'webkit',
-          include: ['keyboard', 'editor-focus-once', 'edit-follows-row', 'selection-color', 'rtl-grid', 'rtl-grid-gestures'].map((name) => `tests/browser/${name}.browser.test.ts`),
+          include: ['keyboard', 'editor-focus-once', 'edit-follows-row', 'selection-color', 'rtl-grid', 'rtl-grid-gestures', 'column-auto-width'].map((name) => `tests/browser/${name}.browser.test.ts`),
           browser: {
             enabled: true,
             provider: playwright({ contextOptions: { viewport: { width: 1600, height: 1200 } } }),

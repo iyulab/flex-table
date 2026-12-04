@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- **A column without `width` no longer stays too narrow when a web font arrives after the table was drawn.** The content width
+  was measured once; when that happened in the fallback font (a first visit, a slow line), the values were cut with an ellipsis
+  after the real font replaced it. Such a column is now measured again when fonts arrive, and only ever widened (up to 320px).
+  Later data still does not move a column, and a width you or the user set is kept.
+
 ## [0.80.1] - 2026-11-28
 
 ### Fixed

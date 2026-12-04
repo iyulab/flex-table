@@ -54,7 +54,7 @@ npm install @iyulab/flex-table
 - **Sorting** — Click header to sort (asc/desc/none), Shift+click for multi-sort
 - **Column Menu** — A 24×24 button in every header opens the column's menu: sort, filter, hide/show, auto-fit, wider/narrower (also opens on header right-click)
 - **Column Resize** — Drag header border, double-click to auto-fit, Alt+Arrow keyboard resize, or the column menu
-- **Column Widths** — A column without `width` sizes to its content (measured once, when its rows are first drawn, up to 320px); `grow` columns share the width the others leave empty, so a wide screen is used and a narrow one scrolls
+- **Column Widths** — A column without `width` sizes to its content (measured once, when its rows are first drawn, up to 320px; a web font that arrives later widens it if the text needs more); `grow` columns share the width the others leave empty, so a wide screen is used and a narrow one scrolls
 - **Column Operations** — `addColumn()`, `deleteColumn()`, `moveColumn()` with undo
 - **Pinned Columns** — Freeze columns to left or right (`pinned: 'left' | 'right'`)
 - **Filtering** — Programmatic API + built-in header filter UI (`show-filters`)
