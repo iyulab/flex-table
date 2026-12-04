@@ -10,8 +10,8 @@ export const flexTableStyles = css`
 
     /* --- 치수·위계 축 (기본값 = 종전 렌더값) ---
        이 표는 가상 스크롤이라 행 높이가 **JS 로 계산된다**(index * rowHeight).
-       그래서 --ft-row-height 는 CSS 만으로는 닿지 않고, 컴포넌트가 첫 렌더에서
-       판독해 가상화 계산에 넣는다. 그 결과가 rowHeight 프로퍼티의 기본값이다.
+       그래서 --ft-row-height 는 CSS 만으로는 닿지 않고, 컴포넌트가 첫 렌더와
+       값이 바뀔 때 판독해 가상화 계산에 넣는다(.ft-density-probe). 그 결과가 rowHeight 프로퍼티의 기본값이다.
 
        ⚠여백과 행 높이의 관계: 행 높이는 **고정**이고 여백은 그 안에서 글자를
        배치한다. 행 높이를 줄이면서 여백을 그대로 두면 아래가 잘린다
@@ -144,6 +144,18 @@ export const flexTableStyles = css`
     /* 외곽선 — 감싸는 면이 자기 테두리 안에 표를 넣을 때 --ft-outline: none 으로 걷는다(속성은 섀도를 넘어 상속된다). */
     border: var(--ft-outline, 1px solid var(--ft-border-color));
     outline: none; /* 초점 표시는 셀이 한다 — 호스트와 같다 */
+  }
+
+  /* 밀도 토큰의 변화를 크기로 드러낸다 — 보이지 않고, 고정 위치라 어디에도 자리를 차지하지 않는다. */
+  .ft-density-probe {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: var(--u-target-size, 0px);
+    block-size: var(--ft-row-height);
+    visibility: hidden;
+    pointer-events: none;
+    contain: strict;
   }
 
   .ft-header {

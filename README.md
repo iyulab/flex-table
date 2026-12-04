@@ -577,12 +577,11 @@ flex-table {
 }
 ```
 
-⚠ **`--ft-row-height` is read once, at first render.** The grid is virtualised — rows are
-positioned at `index × rowHeight`, so the height cannot come from the cascade the way
-padding does. Declare it in a stylesheet that is in effect before the table is attached; to
-change it later, set the `rowHeight` property (or the `row-height` attribute) instead. An
-explicitly set property or attribute always wins over the token, and a value in any unit
-other than `px` is ignored.
+The grid is virtualised — rows are positioned at `index × rowHeight` — so it reads
+`--ft-row-height` and places the rows itself. When the value changes, for example because the
+application switches its density by an attribute on the root, the rows follow and the row in
+view stays in view. The `rowHeight` property (or the `row-height` attribute) always wins over
+the token, and a value in any unit other than `px` is ignored.
 
 ⚠ **Row height is fixed, and padding places the text within it.** Cells are single-line
 (`nowrap` + ellipsis) by design. If you reduce `--ft-row-height`, reduce

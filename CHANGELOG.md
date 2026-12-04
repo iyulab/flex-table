@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- **Rows follow `--ft-row-height` and `--u-target-size` when they change after the table was drawn.** Both were read once, at
+  first render, so switching the density of a page by an attribute left tables on screen with the old rows until they were
+  mounted again. The table now notices the change, and the row in view stays in view.
 - **Coloured text is readable in the dark theme.** The active filter icon, hovered menu items, boolean marks, the error and
   drop messages and the coloured number formats used the colour the theme makes for surfaces, which as text on the dark
   page reaches a contrast of 2.7 to 3.8. `--ft-active-color`, `--ft-bool-color`, `--ft-drop-color` and

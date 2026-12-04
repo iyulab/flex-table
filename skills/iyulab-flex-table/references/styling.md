@@ -65,8 +65,8 @@ flex-table {
 }
 ```
 
-- `--ft-row-height` is read once at first render and only in `px`; to change it later set the
-  `rowHeight` property / `row-height` attribute (which always win over the token).
+- `--ft-row-height` is read only in `px`. Rows follow when its value changes (a density switch on the root). The
+  `rowHeight` property / `row-height` attribute always win over the token.
 - Cells are single-line. When reducing row height, reduce `--ft-cell-padding-block` too
   (`padding-block × 2 + line box ≤ row height`), or text is clipped.
 

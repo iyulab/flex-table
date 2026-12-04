@@ -369,6 +369,8 @@ export class FlexTable extends LitElement {
    * 문서의 전역 리셋(Tailwind preflight 류)이 외곽선을 지우지 못한다. 호스트의 스크롤 · 뷰포트 속성은
    * 이 요소로 위임한다(아래) — `table.scrollTop` 을 읽고 쓰는 쪽은 바뀌지 않는다.
    */
+  /** 밀도 토큰의 변화를 크기로 드러내는 요소(`_readDensityTokens`). */
+  private get _densityProbe() { return this.renderRoot?.querySelector<HTMLElement>('.ft-density-probe') ?? null; }
   private get _base(): HTMLElement | null {
     return (this.renderRoot as ShadowRoot | undefined)?.querySelector?.('.ft-base') ?? null;
   }
@@ -1639,8 +1641,13 @@ export class FlexTable extends LitElement {
     // 개발자도구에서 <html> 요소가 빠르게 깜빡이는 현상).
     // ResizeObserver는 ResizeObserverLoop 보호 메커니즘이 있어 안전.
     if (typeof ResizeObserver !== 'undefined') {
-      this._hostResizeObserver = new ResizeObserver(() => this._measureViewport());
+      this._hostResizeObserver = new ResizeObserver((entries) => {
+        if (entries.some((e) => e.target === this._densityProbe)) this._readDensityTokens();
+        if (entries.some((e) => e.target !== this._densityProbe)) this._measureViewport();
+      });
       this._hostResizeObserver.observe(this._base ?? this);
+      // 다시 붙은 표 — 떨어져 있는 동안(또는 옮겨 간 자리에서) 밀도가 다를 수 있다. 첫 연결은 `firstUpdated` 가 건다.
+      if (this._densityProbe) this._hostResizeObserver.observe(this._densityProbe);
     }
   }
 
@@ -1678,6 +1685,7 @@ export class FlexTable extends LitElement {
     if (this._hostResizeObserver && this._base) {
       this._hostResizeObserver.disconnect();
       this._hostResizeObserver.observe(this._base);
+      if (this._densityProbe) this._hostResizeObserver.observe(this._densityProbe);
     }
     this._readDensityTokens();
     this._measureViewport();
@@ -1697,11 +1705,14 @@ export class FlexTable extends LitElement {
   }
 
   /**
-   * `--ft-row-height` 를 판독해 가상화 계산에 넣는다.
+   * `--ft-row-height` · `--u-target-size` 를 판독해 가상화 계산에 넣는다 — 첫 렌더에, 그리고 그 값이 바뀔 때.
    *
-   * ⚠**`_measureViewport` 안에 두지 않는다** — 그쪽은 ResizeObserver 가 호스트 크기가
-   * 바뀔 때마다 부른다. `getComputedStyle` 은 그 빈도로 돌릴 것이 아니다. 이 토큰은
-   * 문서 스코프의 정적 선언으로 쓰이므로 첫 렌더에 한 번 읽으면 충분하다.
+   * 값이 바뀌는 것은 탐침(`.ft-density-probe`)이 안다: 두 토큰을 자기 높이 · 폭으로 갖는 보이지 않는 요소라,
+   * 조상의 속성 하나로 밀도를 갈아 끼우면 그 크기가 바뀌어 ResizeObserver 가 부른다. 사용자 정의 속성의 변화를
+   * 알리는 이벤트는 없다.
+   *
+   * ⚠**`_measureViewport` 안에 두지 않는다** — 그쪽은 표의 크기가 바뀔 때마다 불린다.
+   * `getComputedStyle` 은 그 빈도로 돌릴 것이 아니다.
    */
   private _readDensityTokens(): void {
     const style = getComputedStyle(this);
@@ -1713,10 +1724,22 @@ export class FlexTable extends LitElement {
     };
     const old = this.rowHeight;
     const rowPx = readPx('--ft-row-height');
-    if (rowPx !== undefined) this._rowHeightFromCss = rowPx;
+    this._rowHeightFromCss = rowPx ?? DEFAULT_ROW_HEIGHT;
     // 호스트 하한(`--u-target-size`) — 행 높이를 CSS 가 아니라 이 컴포넌트가 계산하므로(가상 스크롤) 여기서 읽는다.
+    const oldFloor = this._targetFloor;
     this._targetFloor = readPx('--u-target-size') ?? 0;
-    if (this.rowHeight !== old) this.requestUpdate('rowHeight', old);
+    const now = this.rowHeight;
+    if (now === old) {
+      // 행은 그대로여도 머리행 · 선택 열의 하한이 움직였을 수 있다.
+      if (this._targetFloor !== oldFloor) this.requestUpdate();
+      return;
+    }
+    this.requestUpdate('rowHeight', old);
+    // 보던 행에 머문다 — 스크롤 위치는 px 라 행 높이만 바뀌면 다른 행이 올라온다.
+    const top = this._base?.scrollTop ?? 0;
+    if (top > 0 && !this._cardsActive) {
+      void this.updateComplete.then(() => { if (this._base) this._base.scrollTop = (top * now) / old; });
+    }
   }
 
   private _updateColOffsets(): void {
@@ -3575,7 +3598,7 @@ export class FlexTable extends LitElement {
 
   render() {
     // tabindex=-1: 내용이 넘치는 스크롤 컨테이너는 브라우저가 스스로 Tab 정지로 만든다(빈 표에서 둘째 정지가 생겼다) — 표의 Tab 정지는 호스트 하나다.
-    return html`<div class="ft-base" part="base" tabindex="-1" @scroll=${this._onScroll}>${this._cardsActive ? this._renderCards() : this._renderContent()}</div>`;
+    return html`<div class="ft-base" part="base" tabindex="-1" @scroll=${this._onScroll}>${this._cardsActive ? this._renderCards() : this._renderContent()}</div><div class="ft-density-probe" aria-hidden="true"></div>`;
   }
 
   private _renderContent() {

@@ -131,7 +131,7 @@ Server paging from OData or an in-memory array uses the same binding — see `re
 ## Common pitfalls
 
 - No height → no virtualization.
-- `--ft-row-height` is read once at first render; change row height later via `rowHeight` / `row-height`.
+- `--ft-row-height` must be a `px` value; `rowHeight` / `row-height` win over it.
 - Styles for elements returned by `render` must be passed through the `stylesheets` property
   (constructable `CSSStyleSheet[]`); document CSS does not cross the shadow boundary.
 - On a phone (or a narrow place the columns do not fit) `layout="auto"` draws rows as cards and notes it once in the
