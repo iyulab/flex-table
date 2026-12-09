@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **The row cursor shows on a ticked row.** With `cursor="row"` and `selectable`, a ticked row under the cursor drew the
+  selection tint only; it now draws `--ft-current-row-bg`, so the row you are on reads the same ticked or not.
+
 ### Added
 
 - **A row cursor reaches the ends**: with `cursor="row"`, **Home** and **End** go to the first and last row and

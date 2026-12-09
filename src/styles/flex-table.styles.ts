@@ -917,6 +917,10 @@ export const flexTableStyles = css`
   .ft-row-selected .ft-checkbox-cell { background: var(--ft-selection-bg); }
   .ft-row-selected .ft-cell { background: var(--ft-selection-bg) !important; }
   .ft-row-selected .ft-row-num { background: var(--ft-selection-bg); }
+  /* The row cursor stays readable on a ticked row: where you are, over what is ticked. */
+  .ft-row-selected.ft-row-current .ft-cell { background: var(--ft-current-row-bg, var(--ft-selection-bg)) !important; }
+  .ft-row-selected.ft-row-current .ft-checkbox-cell,
+  .ft-row-selected.ft-row-current .ft-row-num { background: var(--ft-current-row-bg, var(--ft-selection-bg)); }
 
   /* 누르는 자리는 칸 전체다(라벨이 입력을 토글한다) — 체크 상자는 16px 그대로. 칸의 좌우 여백(4px)까지 덮는다. */
   .ft-checkbox-hit {

@@ -102,6 +102,19 @@ describe('cursor="row"', () => {
     expect(seen).toEqual(['r0', 'r59', 'r0', `r${page}`, 'r0']);
   });
 
+  it('the cursor keeps its tint on a ticked row; a ticked row without the cursor keeps the selection tint', async () => {
+    table = mount();
+    table.style.setProperty('--ft-current-row-bg', 'rgb(10, 20, 30)');
+    table.style.setProperty('--ft-selection-bg', 'rgb(200, 210, 220)');
+    await settle(table);
+    await userEvent.click(cell(0));
+    await userEvent.keyboard(' {ArrowDown} ');
+    await settle(table);
+    expect(ids()).toEqual(['r0', 'r1']);
+    expect(getComputedStyle(cell(1)).backgroundColor).toBe('rgb(10, 20, 30)');
+    expect(getComputedStyle(cell(0)).backgroundColor).toBe('rgb(200, 210, 220)');
+  });
+
   it('Space ticks the row under the cursor; Shift+Down ticks the rows passed over', async () => {
     table = mount();
     await settle(table);
