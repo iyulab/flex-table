@@ -330,7 +330,8 @@ describe('FlexTable', () => {
 
     const indicator = el.shadowRoot!.querySelector('.ft-sort-indicator');
     expect(indicator).toBeTruthy();
-    expect(indicator!.textContent).toContain('\u25B2'); // ▲ asc
+    // The mark itself is drawn in CSS (tests/browser/sort-mark.browser.test.ts reads it); here: which way it points.
+    expect(indicator!.classList.contains('ft-sort-asc')).toBe(true);
   });
 
   it('should render sortable headers with pointer cursor', async () => {

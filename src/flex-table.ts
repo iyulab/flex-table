@@ -3130,7 +3130,7 @@ export class FlexTable extends LitElement {
         ` : ''}
         <span>${col.label}</span>
         ${this._renderHeaderHintIcon(col)}
-        ${criterion ? html`<span class="ft-sort-indicator" part="sort-indicator sort-indicator-${criterion.direction}">${criterion.direction === 'asc' ? '\u25B2' : '\u25BC'}</span>` : ''}
+        ${criterion ? html`<span class="ft-sort-indicator ft-sort-${criterion.direction}" part="sort-indicator" aria-hidden="true"></span>` : ''}
         ${sortIndex >= 0 ? html`<span class="ft-sort-order">${sortIndex + 1}</span>` : ''}
         <button class="ft-column-menu-btn ${hasFilter ? 'ft-filter-active' : ''}" part="column-menu-button"
           type="button"

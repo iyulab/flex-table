@@ -258,6 +258,9 @@ export const flexTableStyles = css`
     font-size: 12px;
     color: var(--ft-sort-indicator-color);
   }
+  /* The mark is drawn, not written: the direction is said by aria-sort, and a theme can give its own marks. */
+  .ft-sort-indicator::before { content: var(--ft-sort-asc-mark, '▲'); }
+  .ft-sort-indicator.ft-sort-desc::before { content: var(--ft-sort-desc-mark, '▼'); }
 
   .ft-sort-order {
     font-size: 10px;
