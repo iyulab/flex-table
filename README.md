@@ -361,6 +361,9 @@ table.moveCursorTo(rows[0].id);                                            // pu
 
 The cursor and the ticked rows are two things: the cursor is where you are reading, the ticks are what an action will take.
 
+A list rarely wants the ⋮ button standing in every header: `flex-table::part(column-menu-button) { opacity: 0; }` quiets it
+(bring it back on `:hover` / `:focus-within`). The column menu still opens from the header's context menu and the keyboard.
+
 ## Methods
 
 ### Row Operations

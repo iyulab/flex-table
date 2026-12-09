@@ -3122,7 +3122,7 @@ export class FlexTable extends LitElement {
         ${this._renderHeaderHintIcon(col)}
         ${criterion ? html`<span class="ft-sort-indicator">${criterion.direction === 'asc' ? '\u25B2' : '\u25BC'}</span>` : ''}
         ${sortIndex >= 0 ? html`<span class="ft-sort-order">${sortIndex + 1}</span>` : ''}
-        <button class="ft-column-menu-btn ${hasFilter ? 'ft-filter-active' : ''}"
+        <button class="ft-column-menu-btn ${hasFilter ? 'ft-filter-active' : ''}" part="column-menu-button"
           type="button"
           tabindex="-1"
           data-key=${col.key}

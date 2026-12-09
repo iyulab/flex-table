@@ -19,6 +19,8 @@
   just opened, the next row after one was handled. `null` takes the cursor away.
 - **`compare` on a column** — how two rows order when the table sorts by that column, for an order the values alone do not
   give (open orders before closed ones, then by days left). The direction is applied for you.
+- **`::part(column-menu-button)`** — the ⋮ button in each column header, so a list can quiet it (show it on hover, or not at
+  all; the menu still opens from the header's context menu and the keyboard).
 
 ## [0.81.0] - 2026-12-07
 
