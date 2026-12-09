@@ -12,7 +12,7 @@
   `frozenRows` is not drawn and rows are not dragged into a new order. New parts `group-header`, `group-label`,
   `group-count`, `group-summary` and the token `--ft-group-header-bg`. Without `groupBy` nothing changes.
 - **A row cursor — `cursor="row"`.** For a read-only list that shows the row you are on beside it: the whole row is marked
-  instead of a cell, Up and Down move it, Left and Right are left to the scroller, and with `selectable` Space ticks the row
+  instead of a cell, Up and Down move it, Left and Right are left to the scroller, Tab leaves the list (one stop), and with `selectable` Space ticks the row
   and Shift+Up/Down tick the rows passed over. `cell-select` tells which row, as before. `--ft-current-row-bg` sets the mark.
   The default stays `cell`.
 - **`moveCursorTo(id)`** puts the cursor on a row, scrolls it into view and fires `cell-select` — the first row of a list

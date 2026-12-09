@@ -2687,8 +2687,8 @@ export class FlexTable extends LitElement {
   private _handleRowCursorKey(e: KeyboardEvent): boolean {
     const ac = this._activeCell;
     if (!ac || e.ctrlKey || e.metaKey || e.altKey) return false;
-    // Left and Right have no cell to go to — they are left to the scroller.
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') return true;
+    // Left and Right have no cell to go to — they are left to the scroller. Tab leaves: a list is one stop.
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Tab') return true;
     const tick = (visual: number, on?: boolean) => {
       const row = this.data[this._toDataIndex(visual)];
       if (!row || !this._canSelectRow(row)) return;

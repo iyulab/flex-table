@@ -122,4 +122,27 @@ describe('cursor="row"', () => {
     expect(table.activeCell).toBeNull();
     expect(seen).toEqual(['r45', null]);
   });
+
+  it('Tab leaves the list — it is one stop, not one per cell', async () => {
+    table = mount();
+    const after = document.createElement('button');
+    after.textContent = 'after';
+    document.body.appendChild(after);
+    try {
+      await settle(table);
+      await userEvent.click(cell(3));
+      await userEvent.keyboard('{Tab}');
+      expect(document.activeElement).toBe(after);
+      expect(row(3).classList.contains('ft-row-current'), 'the cursor stays where it was').toBe(true);
+    } finally { after.remove(); }
+  });
+
+  it('with a cell cursor Tab goes to the next cell', async () => {
+    table = mount('cell');
+    await settle(table);
+    await userEvent.click(cell(3, 0));
+    await userEvent.keyboard('{Tab}');
+    await settle(table);
+    expect(table.activeCell).toEqual({ row: 3, col: 1 });
+  });
 });
