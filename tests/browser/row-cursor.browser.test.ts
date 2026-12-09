@@ -1,0 +1,125 @@
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
+import '../../src/index.js';
+import type { FlexTable } from '../../src/flex-table.js';
+
+/**
+ * `cursor="row"` — the list reading of the grid: the whole row is marked, Up/Down move it, Space ticks it,
+ * Shift+Up/Down tick the rows passed over, and `moveCursorTo(id)` puts it on a row. Driven with real clicks and
+ * keys; what is marked is read from computed styles.
+ */
+
+let table: FlexTable;
+
+function mount(cursor: 'cell' | 'row' = 'row'): FlexTable {
+  const el = document.createElement('flex-table') as FlexTable;
+  el.style.display = 'block';
+  el.style.width = '400px';
+  el.style.height = '300px';
+  el.rowHeight = 30;
+  el.editable = false;
+  el.selectable = true;
+  el.rowKey = 'id';
+  el.cursor = cursor;
+  document.body.appendChild(el);
+  el.columns = [{ key: 'id', label: 'ID', width: 120 }, { key: 'name', label: 'Name', width: 160 }];
+  el.data = Array.from({ length: 60 }, (_, i) => ({ id: `r${i}`, name: `Row ${i}` }));
+  return el;
+}
+
+async function settle(el: FlexTable): Promise<void> {
+  await el.updateComplete;
+  await new Promise((r) => setTimeout(r, 100));
+  await el.updateComplete;
+}
+
+const row = (i: number) => table.shadowRoot!.querySelector<HTMLElement>(`.ft-body .ft-row[data-row="${i}"]`)!;
+const cell = (i: number, c = 1) => row(i).querySelector<HTMLElement>(`.ft-cell[data-col-index="${c}"]`)!;
+const ids = () => table.getSelectedRows().map((r) => r.id);
+
+beforeEach(async () => { window.scrollTo(0, 0); await new Promise((r) => setTimeout(r, 100)); });
+afterEach(() => table?.remove());
+
+describe('cursor="row"', () => {
+  it('marks the whole row and draws no cell ring', async () => {
+    table = mount();
+    await settle(table);
+    await userEvent.click(cell(2));
+    await settle(table);
+    expect(row(2).classList.contains('ft-row-current')).toBe(true);
+    expect(getComputedStyle(cell(2)).outlineStyle).toBe('none');
+    // both cells of the row carry the mark, the row above does not
+    const marked = getComputedStyle(cell(2, 0)).backgroundColor;
+    expect(getComputedStyle(cell(2, 1)).backgroundColor).toBe(marked);
+    expect(getComputedStyle(cell(1, 0)).backgroundColor).not.toBe(marked);
+  });
+
+  it('cursor="cell" keeps the ring on one cell and marks no row', async () => {
+    table = mount('cell');
+    await settle(table);
+    await userEvent.click(cell(2));
+    await settle(table);
+    expect(row(2).classList.contains('ft-row-current')).toBe(false);
+    expect(getComputedStyle(cell(2)).outlineStyle).toBe('solid');
+  });
+
+  it('Up and Down move it and tell which row; Left and Right move nothing', async () => {
+    table = mount();
+    await settle(table);
+    const seen: Array<string | null> = [];
+    table.addEventListener('cell-select', (e) => seen.push((e as CustomEvent<{ id: string } | null>).detail?.id ?? null));
+    await userEvent.click(cell(0));
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowRight}{ArrowLeft}{ArrowUp}');
+    await settle(table);
+    expect(table.activeCell?.row).toBe(1);
+    expect(seen).toEqual(['r0', 'r1', 'r2', 'r1']);
+    expect(row(1).classList.contains('ft-row-current')).toBe(true);
+  });
+
+  it('Space ticks the row under the cursor; Shift+Down ticks the rows passed over', async () => {
+    table = mount();
+    await settle(table);
+    await userEvent.click(cell(3));
+    await userEvent.keyboard(' ');
+    await settle(table);
+    expect(ids()).toEqual(['r3']);
+    await userEvent.keyboard(' ');
+    await settle(table);
+    expect(ids()).toEqual([]);
+    await userEvent.keyboard('{Shift>}{ArrowDown}{ArrowDown}{/Shift}');
+    await settle(table);
+    expect(ids()).toEqual(['r3', 'r4', 'r5']);
+    expect(table.activeCell?.row).toBe(5);
+    // a row cursor shows no cell range
+    expect(table.shadowRoot!.querySelectorAll('.ft-cell.ft-selected')).toHaveLength(0);
+  });
+
+  it('with a cell cursor Space alone ticks nothing', async () => {
+    table = mount('cell');
+    await settle(table);
+    await userEvent.click(cell(3));
+    await userEvent.keyboard(' ');
+    await settle(table);
+    expect(ids()).toEqual([]);
+  });
+
+  it('moveCursorTo puts it on a row, scrolls it into view and tells which', async () => {
+    table = mount();
+    await settle(table);
+    const seen: Array<string | null> = [];
+    table.addEventListener('cell-select', (e) => seen.push((e as CustomEvent<{ id: string } | null>).detail?.id ?? null));
+    expect(table.moveCursorTo('r45')).toBe(true);
+    await settle(table);
+    expect(seen).toEqual(['r45']);
+    const box = row(45).getBoundingClientRect();
+    const host = table.getBoundingClientRect();
+    expect(box.top).toBeGreaterThanOrEqual(host.top);
+    expect(box.bottom).toBeLessThanOrEqual(host.bottom + 1);
+    expect(row(45).classList.contains('ft-row-current')).toBe(true);
+    expect(table.moveCursorTo('nope')).toBe(false);
+    expect(table.moveCursorTo(null)).toBe(true);
+    await settle(table);
+    expect(table.activeCell).toBeNull();
+    expect(seen).toEqual(['r45', null]);
+  });
+});

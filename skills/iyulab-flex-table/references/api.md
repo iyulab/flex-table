@@ -19,6 +19,7 @@ All names below are members of the `FlexTable` class (`<flex-table>`).
 | `renderCard` | — | `(row, index) => unknown` | — | Draws one row's card in place of the default (title + label/value list) — the shape `u-rich-table` and `u-data-view` take |
 | `showContextMenu` | `show-context-menu` | `boolean` | `false` | Built-in cell context menu |
 | `frozenRows` | `frozen-rows` | `number` | `0` | Rows kept visible at the top |
+| `cursor` | `cursor` | `'cell' \| 'row'` | `'cell'` | `row` reads the grid as a list: the whole row is marked, Up/Down move it, Space ticks it and Shift+Up/Down tick the rows passed over (with `selectable`), Left/Right are left to the scroller. `cell-select` carries the row's `id` either way |
 | `groupBy` | — | `RowGrouping \| null` | `null` | Rows in groups under header lines that stay at the top while their rows scroll: `{ key, label?, summary?, height? }` — `key` is a column key or `(row) => string`, `label`/`summary` take `{ key, rows }`. Groups keep the order `data` names them; sorting orders rows inside a group. Not drawn while grouped: `frozenRows`, row dragging |
 | `maxRows` | `max-rows` | `number` | `0` | 0 = unlimited; blocks `addRow()` and paste expansion |
 | `maxUndoSize` | `max-undo-size` | `number` | `100` | Undo stack size |
@@ -64,6 +65,7 @@ Replacing `data` with the same array reference does not trigger the clear-on-cha
 | `grow` | `number` | share of the spare width, in proportion (like `flex-grow`); a column the user resizes stops growing; default 0 |
 | `hidden` | `boolean` | |
 | `sortable` | `boolean` | default `true` |
+| `compare` | `(a, b) => number` | How two rows order when sorting by this column, ascending (the direction is applied for you) — for an order the values alone do not give. Client mode |
 | `filterable` | `boolean` | default `true` — `false` leaves Filter out of the column menu and «Filter by this value» out of the cell menu (`setFilter()` still applies; a filter set that way can still be cleared). The name `u-rich-table` uses |
 | `card` | `'title' \| 'hidden' \| 'always'` | The column's place in a card (`layout` cards): `title` heads it (the first visible column does otherwise), `hidden` leaves it out. A line whose value is empty (`null`, `undefined`, blank text) is left out — unless the column has a `render` or says `always` |
 | `align` | `'start' \| 'center' \| 'end'` | Default from type: number → end, boolean → center, else start |
@@ -134,6 +136,7 @@ Enter/Escape and blur-to-commit behavior.
 | `getFilteredRows()` | `DataRow[]` — the shown rows in view order (filters + sort); server mode: `data` |
 | `getSelectedRows()` | `DataRow[]` — the selected rows `data` holds (as `u-rich-table`) · ids of every page: `selectedRowIds` |
 | `getRowId(row)` · `selectedRowIds` | A row's id · the selected ids (all pages) |
+| `moveCursorTo(id)` | Put the cursor on that row, scroll it into view, fire `cell-select`; `null` takes it away; `false` when the row is not in view |
 
 ### Filtering, undo, comments, import/export
 

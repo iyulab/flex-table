@@ -185,3 +185,30 @@ describe('toggleSort', () => {
     ]);
   });
 });
+
+describe('a column with its own order', () => {
+  const rows: DataRow[] = [
+    { id: 'a', open: false, days: 1 },
+    { id: 'b', open: true, days: 9 },
+    { id: 'c', open: true, days: -2 },
+    { id: 'd', open: false, days: 0 },
+  ];
+  const withOrder: ColumnDefinition[] = [
+    { key: 'id', label: 'ID' },
+    { key: 'days', label: 'Due', type: 'number', compare: (a, b) => (Number(b.open) - Number(a.open)) || (a.days as number) - (b.days as number) },
+  ];
+
+  it('sorts by the column\'s compare instead of its values', () => {
+    // open first (c: -2, b: 9), then closed (d: 0, a: 1)
+    expect(computeSortedIndices(rows, [{ key: 'days', direction: 'asc' }], withOrder)).toEqual([2, 1, 3, 0]);
+  });
+
+  it('descending reverses that order', () => {
+    expect(computeSortedIndices(rows, [{ key: 'days', direction: 'desc' }], withOrder)).toEqual([0, 3, 1, 2]);
+  });
+
+  it('a tie falls through to the next criterion', () => {
+    const tie: ColumnDefinition[] = [{ key: 'id', label: 'ID' }, { key: 'days', label: 'Due', compare: () => 0 }];
+    expect(computeSortedIndices(rows, [{ key: 'days', direction: 'asc' }, { key: 'id', direction: 'desc' }], tie)).toEqual([3, 2, 1, 0]);
+  });
+});

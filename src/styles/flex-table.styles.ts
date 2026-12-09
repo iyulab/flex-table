@@ -343,6 +343,21 @@ export const flexTableStyles = css`
     outline-offset: -2px;
     z-index: 1;
   }
+  /* A row cursor marks the row, not a cell: a tinted line with a bar at its start. */
+  :host([cursor='row']) .ft-cell.ft-active { outline: none; }
+  :host([cursor='row']) .ft-row { cursor: default; }
+  .ft-row-current .ft-cell,
+  .ft-row-current .ft-checkbox-cell,
+  .ft-row-current .ft-row-num { background: var(--ft-current-row-bg, var(--ft-selection-bg)); }
+  .ft-row-current::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 2px;
+    z-index: 3;
+    background: var(--ft-active-color);
+  }
 
   .ft-cell.ft-selected {
     background: var(--ft-selection-bg) !important;

@@ -11,6 +11,14 @@
   header lines, and screen readers hear them as rows of the grid. The cards layout draws the same headers. While grouped,
   `frozenRows` is not drawn and rows are not dragged into a new order. New parts `group-header`, `group-label`,
   `group-count`, `group-summary` and the token `--ft-group-header-bg`. Without `groupBy` nothing changes.
+- **A row cursor — `cursor="row"`.** For a read-only list that shows the row you are on beside it: the whole row is marked
+  instead of a cell, Up and Down move it, Left and Right are left to the scroller, and with `selectable` Space ticks the row
+  and Shift+Up/Down tick the rows passed over. `cell-select` tells which row, as before. `--ft-current-row-bg` sets the mark.
+  The default stays `cell`.
+- **`moveCursorTo(id)`** puts the cursor on a row, scrolls it into view and fires `cell-select` — the first row of a list
+  just opened, the next row after one was handled. `null` takes the cursor away.
+- **`compare` on a column** — how two rows order when the table sorts by that column, for an order the values alone do not
+  give (open orders before closed ones, then by days left). The direction is applied for you.
 
 ## [0.81.0] - 2026-12-07
 

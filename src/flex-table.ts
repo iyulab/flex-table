@@ -282,6 +282,15 @@ export class FlexTable extends LitElement {
   groupBy: RowGrouping | null = null;
 
   /**
+   * What the keyboard and the pointer stand on. `cell` (the default) is the spreadsheet: one cell, the arrows move
+   * four ways. `row` is a list: the whole row is marked, Up and Down move it, Space ticks the row (with
+   * `selectable`) and Shift+Up/Down ticks the rows passed over — for a read-only list that shows the row
+   * somewhere beside it. `cell-select` tells which row either way; `moveCursorTo(id)` puts it on a row.
+   */
+  @property({ reflect: true })
+  cursor: 'cell' | 'row' = 'cell';
+
+  /**
    * Message shown when `data` is empty (no rows at all) and the table is not `loading`. Empty (the default) uses the
    * locale string (`noData` — 'No data'). While `loading`, an empty table says `loadingData` ('Loading…') instead.
    */
@@ -560,6 +569,34 @@ export class FlexTable extends LitElement {
 
   get activeCell(): CellPosition | null {
     return this._activeCell;
+  }
+
+  /**
+   * Puts the cursor on the row with that id (as `rowKey` names it), scrolls it into view and fires `cell-select` —
+   * the next row after one was handled, the first row of a freshly opened list. `null` takes the cursor away.
+   * Answers whether the row is in view (a filter may hide it).
+   */
+  moveCursorTo(id: string | null): boolean {
+    if (id === null) {
+      if (!this._activeCell) return true;
+      this._selection.clear();
+      this._activeCell = null;
+      this._cursor.dispatchSelection();
+      return true;
+    }
+    const visual = this._visualIndexOfId(id);
+    if (visual < 0) return false;
+    this._selection.setActive(visual, this._activeCell?.col ?? 0);
+    this._cursor.followSelection();
+    return true;
+  }
+
+  private _visualIndexOfId(id: string): number {
+    for (let v = 0; v < this._visibleRowCount; v++) {
+      const row = this.data[this._toDataIndex(v)];
+      if (row && this.getRowId(row) === id) return v;
+    }
+    return -1;
   }
 
   get editingCell(): CellPosition | null {
@@ -2596,6 +2633,7 @@ export class FlexTable extends LitElement {
 
     if (this._handleCtrlKey(e)) return;
     if (this._handleAltKey(e, cols)) return;
+    if (this.cursor === 'row' && this._handleRowCursorKey(e)) return;
 
     // Shift+Space selects the active cell's row (the spreadsheet convention) — Space alone types into an
     // editable cell. It is the keyboard path to row selection: the row checkboxes are not Tab stops.
@@ -2633,6 +2671,43 @@ export class FlexTable extends LitElement {
       e.preventDefault();
       this._syncActiveCell();
     }
+  }
+
+  /** The keys a row cursor reads differently from a cell cursor. Answers whether the key was taken. */
+  private _handleRowCursorKey(e: KeyboardEvent): boolean {
+    const ac = this._activeCell;
+    if (!ac || e.ctrlKey || e.metaKey || e.altKey) return false;
+    // Left and Right have no cell to go to — they are left to the scroller.
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') return true;
+    const tick = (visual: number, on?: boolean) => {
+      const row = this.data[this._toDataIndex(visual)];
+      if (!row || !this._canSelectRow(row)) return;
+      const id = this.getRowId(row);
+      if (on === undefined) this._rowSelection.toggle(id);
+      else if (!this._rowSelection.isSelected(id)) this._rowSelection.toggle(id);
+      this._lastCheckboxRowId = id;
+    };
+    if (e.key === ' ' && this.selectable) {
+      e.preventDefault();
+      tick(ac.row);
+      this._rowSelectionVersion++;
+      this._dispatchRowSelectionEvent();
+      return true;
+    }
+    if (e.shiftKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault();
+      const to = Math.max(0, Math.min(this._visibleRowCount - 1, ac.row + (e.key === 'ArrowDown' ? 1 : -1)));
+      if (this.selectable && this.selectionMode === 'multi') {
+        tick(ac.row, true);
+        tick(to, true);
+        this._rowSelectionVersion++;
+        this._dispatchRowSelectionEvent();
+      }
+      this._selection.setActive(to, ac.col);
+      this._cursor.followSelection();
+      return true;
+    }
+    return false;
   }
 
   /**
@@ -4017,7 +4092,7 @@ export class FlexTable extends LitElement {
     }
 
     return html`
-      <div class="ft-row ${parity} ${isRowSelected ? 'ft-row-selected' : ''}" role="row" aria-rowindex=${index + 2 + (this._groups.length ? this._geo.groupsThrough(index) : 0)} data-row=${index}
+      <div class="ft-row ${parity} ${isRowSelected ? 'ft-row-selected' : ''} ${this.cursor === 'row' && this._activeCell?.row === index ? 'ft-row-current' : ''}" role="row" aria-rowindex=${index + 2 + (this._groups.length ? this._geo.groupsThrough(index) : 0)} data-row=${index}
         style="top: ${top}px; height: ${rowH}px; width: ${tw}px;">
         ${checkboxCell}${rowNumCell}
         ${cells}
@@ -4074,7 +4149,8 @@ export class FlexTable extends LitElement {
   private _renderCell(row: DataRow, col: ColumnDefinition, rowIndex: number, colIndex: number, merge: MergeState | null = null) {
     const isActive = this._activeCell?.row === rowIndex && this._activeCell?.col === colIndex;
     const isEditing = this._editingCell?.row === rowIndex && this._editingCell?.col === colIndex;
-    const isSelected = this._selection.isInRange(rowIndex, colIndex);
+    // A row cursor has no cell range to show — the row is marked as a whole.
+    const isSelected = this.cursor !== 'row' && this._selection.isInRange(rowIndex, colIndex);
     const isPinnedLeft = col.pinned === 'left';
     const isPinnedRight = col.pinned === 'right';
     const isPinned = isPinnedLeft || isPinnedRight;

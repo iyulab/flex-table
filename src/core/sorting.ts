@@ -37,9 +37,19 @@ export function computeSortedIndices(
   for (const col of columns) {
     if (col.type) colTypeMap.set(col.key, col.type);
   }
+  const ownOrder = new Map<string, (a: DataRow, b: DataRow) => number>();
+  for (const col of columns) {
+    if (col.compare) ownOrder.set(col.key, col.compare as (a: DataRow, b: DataRow) => number);
+  }
 
   indices.sort((a, b) => {
     for (const { key, direction } of criteria) {
+      const own = ownOrder.get(key);
+      if (own) {
+        const cmp = own(data[a], data[b]);
+        if (cmp !== 0) return direction === 'asc' ? cmp : -cmp;
+        continue;
+      }
       const va = getCellValue(data[a], key);
       const vb = getCellValue(data[b], key);
       // Nulls always sort last regardless of direction

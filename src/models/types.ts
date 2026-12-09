@@ -102,6 +102,11 @@ export interface ColumnDefinition<T = DataRow> {
   /** Whether the column is sortable (default: true) */
   sortable?: boolean;
   /**
+   * How two rows order when the table sorts by this column, ascending — for an order the values alone do not
+   * give (open orders before closed ones, then by days left). The direction is applied for you. Client mode.
+   */
+  compare?: (a: T, b: T) => number;
+  /**
    * The column's place in a card, when the table draws its rows as cards (`layout="cards"`, or `auto` where a table
    * does not suit): `title` heads the card (the first column does when none says so), `hidden` leaves it out. Other
    * columns are written under the title as label and value — a row whose value is empty (`null`, `undefined`, blank

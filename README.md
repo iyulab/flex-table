@@ -128,6 +128,7 @@ edge, negative toward the end in a right-to-left page).
 | `selectionMode` | `selection-mode` | `'single' \| 'multi'` | `'multi'` | Row selection mode |
 | `dataMode` | `data-mode` | `'client' \| 'server'` | `'client'` | Client-side or server-side data processing |
 | `groupBy` | — | `RowGrouping \| null` | `null` | Draws the rows in groups under header lines — see [Rows in Groups](#rows-in-groups) |
+| `cursor` | `cursor` | `'cell' \| 'row'` | `'cell'` | What the keyboard and the pointer stand on — one cell, or the whole row (see [A list with a row cursor](#a-list-with-a-row-cursor)) |
 | `footerData` | `footer-data` | `Record<string, string \| number \| TemplateResult> \| null` | `null` | Footer/summary row data (keys match column keys). A string or template shows as given; a number is written with the column's `format`. An entry wins over the column's `aggregate` (see [Footer totals](#footer-totals)) |
 | `emptyMessage` | `empty-message` | `string` | `''` | Shown when `data` is empty and not `loading` (while loading: locale `loadingData`, 'Loading…'). Empty uses the locale string `noData` ('No data') |
 | `noMatchingMessage` | `no-matching-message` | `string` | `''` | Shown when `data` has rows but every one is hidden by an active column filter. Empty uses the locale string `noMatchingData` |
@@ -161,6 +162,7 @@ interface ColumnDefinition {
   minWidth?: number;       // Minimum width in pixels (default: 40, enforced in rendering)
   hidden?: boolean;        // Hide column from view
   sortable?: boolean;      // Enable sorting (default: true)
+  compare?: (a, b) => number; // How two rows order when sorting by this column, ascending — for an order the values alone do not give
   filterable?: boolean;    // Offer Filter in its menus (default: true)
   card?: 'title' | 'hidden' | 'always'; // Its place in a card on narrow screens (default: first column is the title; an empty value's line is left out unless `render` or `always`)
   align?: 'start' | 'center' | 'end';       // Cell alignment (default from type: number → end, boolean → center, else start)
@@ -336,6 +338,29 @@ table.groupBy = {
 To screen readers a header line is a row of the grid holding one row header that spans the columns; `aria-rowcount` and
 each row's `aria-rowindex` count the header lines.
 
+### A list with a row cursor
+
+A read-only list that shows the row you are on somewhere beside it — a preview pane, a detail drawer — wants the row marked,
+not a cell. `cursor="row"` reads the grid that way:
+
+```html
+<flex-table cursor="row" selectable row-key="id"></flex-table>
+```
+
+```typescript
+table.editable = false;
+table.addEventListener('cell-select', (e) => showPreview(e.detail?.id));   // which row the cursor is on
+table.moveCursorTo(rows[0].id);                                            // put it on a row yourself
+```
+
+- The whole row is tinted with a bar at its start (`--ft-current-row-bg`, `--ft-active-color`); no cell ring, no cell range.
+- **Up** / **Down** move it. **Left** / **Right** are left to the scroller. **Enter** and a double click fire `row-activate`.
+- With `selectable`: **Space** ticks the row, **Shift+Up** / **Shift+Down** tick the rows passed over.
+- `moveCursorTo(id)` puts the cursor on a row, scrolls it into view and fires `cell-select`; `moveCursorTo(null)` takes it
+  away. It answers `false` when the row is not in view (a filter hides it). It works with a cell cursor too.
+
+The cursor and the ticked rows are two things: the cursor is where you are reading, the ticks are what an action will take.
+
 ## Methods
 
 ### Row Operations
@@ -368,6 +393,7 @@ each row's `aria-rowindex` count the header lines.
 | `getFilteredRows()` | `DataRow[]` | The rows the table shows, in view order — `data` after the filters and the sort (what a column `aggregate` summarizes). In server mode, `data` |
 | `getSelectedRows()` | `DataRow[]` | The selected rows `data` holds, in `data` order — the same shape as `u-rich-table`'s. Every selected id (all pages) is `selectedRowIds`; positions come with `selection-change` (`selectedIndices`) |
 | `getRowId(row)` | `string` | The id selection keeps for a row |
+| `moveCursorTo(id)` | `boolean` | Put the cursor on the row with that id, scroll it into view and fire `cell-select`; `null` takes the cursor away. `false` when the row is not in view |
 | `selectedRowIds` (getter) | `ReadonlySet<string>` | Ids of the selected rows, all pages (a copy) |
 
 Row selection is kept by **row id**, not by position, so a checkmark stays on its row through sorting, filtering, inserts and deletes. The id is the row's `row-key` field — `_id` by default, the same field `u-rich-table` reads — or the result of a `rowKey` function:
@@ -580,6 +606,7 @@ flex-table {
   /* Accent */
   --ft-active-color: #1a73e8;        /* --u-primary-color-strong */
   --ft-selection-bg: #e8f0fe;        /* --u-primary-bg-color */
+  --ft-current-row-bg: #e8f0fe;      /* --ft-selection-bg — the row under a row cursor */
   --ft-selection-color: #1a73e8;     /* --u-selection-color — the row checkboxes */
   --ft-bool-color: #2196f3;          /* --u-primary-color-strong */
 
