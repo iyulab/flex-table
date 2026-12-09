@@ -566,6 +566,12 @@ export const flexTableStyles = css`
     color: var(--ft-empty-color);
   }
 
+  .ft-empty-own {
+    padding: 0;
+    text-align: start;
+    color: inherit;
+  }
+
   .ft-error {
     color: var(--ft-invalid-color);
   }

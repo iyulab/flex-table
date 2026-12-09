@@ -21,6 +21,8 @@
   give (open orders before closed ones, then by days left). The direction is applied for you.
 - **`::part(column-menu-button)`** — the ⋮ button in each column header, so a list can quiet it (show it on hover, or not at
   all; the menu still opens from the header's context menu and the keyboard).
+- **`slot="empty"`** — what stands where the rows would be when there are none: an empty state with a way out, instead of
+  the one-line message. The header stays. `::part(empty)` styles the space either way.
 
 ## [0.81.0] - 2026-12-07
 

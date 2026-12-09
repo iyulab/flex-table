@@ -103,6 +103,12 @@ table.columns = [
 Custom editors: clicking another cell auto-commits; handle `@keydown` / `@blur` in the template for
 Enter/Escape and blur-to-commit behavior.
 
+## Slots
+
+| Slot | When |
+|---|---|
+| `empty` | Stands where the rows would be when there are none (the header stays) — an empty state with a way out. Without it the table writes `empty-message` / `no-matching-message`. Style the space with `::part(empty)` |
+
 ## Methods
 
 ### Rows

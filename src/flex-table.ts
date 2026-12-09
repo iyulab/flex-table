@@ -1521,6 +1521,16 @@ export class FlexTable extends LitElement {
     return this._columnWidths.get(key);
   }
 
+  /** Whether the page put something of its own in the `empty` slot — it then owns that space (no padding, no centring). */
+  @state() private _ownEmpty = false;
+
+  /** What stands where the rows would be when there are none: the page's `empty` slot, else the message. */
+  private _renderEmpty() {
+    const message = this.data.length === 0 ? (this.emptyMessage || t('noData')) : (this.noMatchingMessage || t('noMatchingData'));
+    return html`<div class="ft-empty ${this._ownEmpty ? 'ft-empty-own' : ''}" part="empty"><slot name="empty"
+      @slotchange=${(e: Event) => { this._ownEmpty = (e.target as HTMLSlotElement).assignedNodes().length > 0; }}>${message}</slot></div>`;
+  }
+
   /** Content widths of the columns that declare no `width`, measured when their rows are first drawn (and again if a font arrives). */
   private _autoWidths = new Map<string, number>();
   /** What each auto width was read from: the text drawn, and whether a font was still loading — decides if a font that arrives later re-reads it. */
@@ -2079,7 +2089,7 @@ export class FlexTable extends LitElement {
     if (this._visibleRowCount === 0) {
       return this.loading
         ? html`<div class="ft-empty ft-loading">${this.loadingMessage || t('loadingData')}</div>`
-        : html`<div class="ft-empty">${this.data.length === 0 ? (this.emptyMessage || t('noData')) : (this.noMatchingMessage || t('noMatchingData'))}</div>`;
+        : this._renderEmpty();
     }
     const visible = this.visibleColumns.filter(c => c.card !== 'hidden');
     const title = visible.find(c => c.card === 'title') ?? visible[0];
@@ -3806,7 +3816,7 @@ export class FlexTable extends LitElement {
         ? html`<div class="ft-empty ft-error" role="alert">${this.error.message}</div>`
         : this.loading
           ? html`<div class="ft-empty ft-loading">${this.loadingMessage || t('loadingData')}</div>`
-          : html`<div class="ft-empty">${this.data.length === 0 ? (this.emptyMessage || t('noData')) : (this.noMatchingMessage || t('noMatchingData'))}</div>`;
+          : this._renderEmpty();
       return html`
         ${loadingOverlay}
         <div class="ft-header" role="row" aria-rowindex="1" style="width: ${tw}px; height: ${hdrH}px;">

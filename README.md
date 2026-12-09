@@ -364,6 +364,22 @@ The cursor and the ticked rows are two things: the cursor is where you are readi
 A list rarely wants the ⋮ button standing in every header: `flex-table::part(column-menu-button) { opacity: 0; }` quiets it
 (bring it back on `:hover` / `:focus-within`). The column menu still opens from the header's context menu and the keyboard.
 
+### When there are no rows
+
+With nothing to show the table keeps its header and writes one line (`empty-message`, or `no-matching-message` when a
+filter hides every row). Put your own there with the `empty` slot — an empty state with the way out:
+
+```html
+<flex-table>
+  <div slot="empty">
+    <h3>No orders match "han"</h3>
+    <button>Clear the search</button>
+  </div>
+</flex-table>
+```
+
+The slotted element owns the space (no padding, nothing centred for it); `::part(empty)` styles it either way.
+
 ## Methods
 
 ### Row Operations
