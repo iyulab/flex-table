@@ -1,6 +1,6 @@
 export { FlexTable } from './flex-table.js';
 export type { TableExportOptions } from './flex-table.js';
-export type { ColumnDefinition, ColumnType, ColumnAlign, DataRow, CellRenderer, CellEditor, CellValidator, SelectionMode, DataMode, CellStyle, ConditionalRule } from './models/types.js';
+export type { ColumnDefinition, ColumnType, ColumnAlign, DataRow, CellRenderer, CellEditor, CellValidator, SelectionMode, DataMode, CellStyle, ConditionalRule, RowGroup, RowGrouping } from './models/types.js';
 export { effectiveAlign } from './models/types.js';
 export { getCellValue, setCellValue } from './core/cell-value.js';
 export type { CellPosition, CellRange } from './core/selection.js';

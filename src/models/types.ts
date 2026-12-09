@@ -230,3 +230,28 @@ export interface ConditionalRule<T = DataRow> {
  * A single data row — schema-agnostic key-value map.
  */
 export type DataRow = Record<string, unknown>;
+
+/** One group of rows as `groupBy` hands it to `label` and `summary`. */
+export interface RowGroup<T = DataRow> {
+  /** What `groupBy.key` answered for these rows. */
+  key: string;
+  /** The group's rows in view — after filtering, in the order drawn. */
+  rows: T[];
+}
+
+/**
+ * Draws the rows in groups, each under a header line that stays at the top while its rows scroll past.
+ *
+ * Groups stand in the order the data first names them; sorting orders the rows inside each group. A group a filter
+ * emptied draws no header.
+ */
+export interface RowGrouping<T = DataRow> {
+  /** The group a row belongs to: a column key (its value, as text) or a function of the row. */
+  key: (keyof T & string) | ((row: T) => string);
+  /** What the header says. Defaults to the key. */
+  label?: (group: RowGroup<T>) => unknown;
+  /** What stands at the far end of the header — a total, a note. Nothing by default. */
+  summary?: (group: RowGroup<T>) => unknown;
+  /** Header height in px. Defaults to the row height. */
+  height?: number;
+}

@@ -3456,7 +3456,7 @@ describe('FlexTable', () => {
           cellEl.dataset.colIndex = '0';
           const rowEl = document.createElement('div');
           rowEl.classList.add('ft-row');
-          rowEl.style.top = '0px';
+          rowEl.dataset.row = '0';
           rowEl.appendChild(cellEl);
           return [cellEl, rowEl];
         },
@@ -3481,7 +3481,7 @@ describe('FlexTable', () => {
           cellEl.dataset.colIndex = '0';
           const rowEl = document.createElement('div');
           rowEl.classList.add('ft-row');
-          rowEl.style.top = '0px';
+          rowEl.dataset.row = '0';
           rowEl.appendChild(cellEl);
           return [cellEl, rowEl];
         },

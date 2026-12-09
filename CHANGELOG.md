@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **Rows in groups — `groupBy`.** `table.groupBy = { key, label?, summary?, height? }` draws the rows under header lines, one
+  per group, each with its row count and whatever `summary` returns (a total, a note). The header of the group in view stays
+  under the column header while its rows scroll. Groups keep the order the data names them and sorting orders the rows inside
+  each; a group a filter emptied draws no header. The window still holds only what is in view, the arrow keys step over
+  header lines, and screen readers hear them as rows of the grid. The cards layout draws the same headers. While grouped,
+  `frozenRows` is not drawn and rows are not dragged into a new order. New parts `group-header`, `group-label`,
+  `group-count`, `group-summary` and the token `--ft-group-header-bg`. Without `groupBy` nothing changes.
+
 ## [0.81.0] - 2026-12-07
 
 ### Fixed

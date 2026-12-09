@@ -127,6 +127,7 @@ edge, negative toward the end in a right-to-left page).
 | `rowKey` | `row-key` | `string \| (row) => unknown` | `'_id'` | What names a row — selection is kept by this id (see [Row Selection](#row-selection)) |
 | `selectionMode` | `selection-mode` | `'single' \| 'multi'` | `'multi'` | Row selection mode |
 | `dataMode` | `data-mode` | `'client' \| 'server'` | `'client'` | Client-side or server-side data processing |
+| `groupBy` | — | `RowGrouping \| null` | `null` | Draws the rows in groups under header lines — see [Rows in Groups](#rows-in-groups) |
 | `footerData` | `footer-data` | `Record<string, string \| number \| TemplateResult> \| null` | `null` | Footer/summary row data (keys match column keys). A string or template shows as given; a number is written with the column's `format`. An entry wins over the column's `aggregate` (see [Footer totals](#footer-totals)) |
 | `emptyMessage` | `empty-message` | `string` | `''` | Shown when `data` is empty and not `loading` (while loading: locale `loadingData`, 'Loading…'). Empty uses the locale string `noData` ('No data') |
 | `noMatchingMessage` | `no-matching-message` | `string` | `''` | Shown when `data` has rows but every one is hidden by an active column filter. Empty uses the locale string `noMatchingData` |
@@ -307,6 +308,33 @@ const columns: ColumnDefinition<OrderLine>[] = [
 ```
 
 Every row keeps its own value. Sorting, filtering, copying, CSV/XLSX export and screen readers see each row exactly as without merging — a filter that drops a run's first row leaves the rest of the run labelled, and an export pivots. Rows are compared in display order, so sort by the merged column (or keep the server's order) for runs to form. The value is drawn again on the first row in view and on the first row below frozen rows, so scrolling or paging through a run never hides it. With `true`, empty values (`null`, `undefined`, `''`) never merge.
+
+### Rows in Groups
+
+A long list reads faster in sections — orders by how soon they are due, tasks by state. `groupBy` draws each group under
+a header line with its row count, and the header of the group you are reading stays at the top while its rows scroll past.
+
+```typescript
+table.groupBy = {
+  key: 'dueBucket',                                    // a column key, or (row) => string
+  label: (group) => DUE_LABELS[group.key],             // defaults to the key
+  summary: (group) => money(group.rows.reduce((sum, row) => sum + row.amount, 0)),
+  height: 28,                                          // px — defaults to the row height
+};
+```
+
+- Groups stand in the order `data` first names them. Sorting orders the rows inside each group and never moves a group, so
+  hand the data over in the order the groups should read.
+- A group a filter emptied draws no header; `group.rows` and the count are the rows in view.
+- Only the rows and headers in view are in the DOM, as without groups. Selection, the keyboard, copying and export see the
+  rows alone — a header line is not a row of data. The arrow keys step over it.
+- A `mergeRepeated` run ends at a header. While grouped, `frozenRows` is not drawn and rows are not dragged into a new order.
+- In the cards layout each group's cards follow its header.
+- Style the line with `::part(group-header)`, `::part(group-label)`, `::part(group-count)` and `::part(group-summary)`;
+  `--ft-group-header-bg` sets its surface (the header's, by default).
+
+To screen readers a header line is a row of the grid holding one row header that spans the columns; `aria-rowcount` and
+each row's `aria-rowindex` count the header lines.
 
 ## Methods
 
@@ -538,6 +566,7 @@ flex-table {
   --ft-text-color: #202124;          /* --u-txt-color */
   --ft-border-color: #e0e0e0;        /* --u-border-color */
   --ft-header-bg: #f8f9fa;           /* --u-bg-color-raised */
+  --ft-group-header-bg: #f8f9fa;     /* --ft-header-bg */
   --ft-header-hover-bg: #e8eaed;     /* --u-bg-color-active */
   --ft-header-text-color: #202124;   /* --u-txt-color */
   --ft-row-even-bg: #fff;            /* --u-bg-color */

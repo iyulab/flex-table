@@ -29,7 +29,7 @@ Override individual properties to make the table differ from the rest of the app
 |---|---|
 | Font | `--ft-font-family`, `--ft-font-size` |
 | Surfaces / text | `--ft-bg`, `--ft-text-color`, `--ft-border-color`, `--ft-outline` (the `base` border), `--ft-editor-bg`, `--ft-empty-color` |
-| Header | `--ft-header-bg`, `--ft-header-hover-bg`, `--ft-header-text-color`, `--ft-sort-indicator-color` |
+| Header | `--ft-header-bg`, `--ft-header-hover-bg`, `--ft-header-text-color`, `--ft-sort-indicator-color`, `--ft-group-header-bg` (group header lines; parts `group-header`, `group-label`, `group-count`, `group-summary`) |
 | Rows | `--ft-row-even-bg`, `--ft-row-odd-bg`, `--ft-row-hover-bg`, `--ft-row-odd-hover-bg` |
 | Accent | `--ft-active-color`, `--ft-selection-bg`, `--ft-selection-color` (row checkboxes — from `--u-selection-color`), `--ft-bool-color` |
 | State overlays | `--ft-invalid-color`, `--ft-drop-color`, `--ft-find-color` (translucent backgrounds derive from these) |

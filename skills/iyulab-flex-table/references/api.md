@@ -19,6 +19,7 @@ All names below are members of the `FlexTable` class (`<flex-table>`).
 | `renderCard` | — | `(row, index) => unknown` | — | Draws one row's card in place of the default (title + label/value list) — the shape `u-rich-table` and `u-data-view` take |
 | `showContextMenu` | `show-context-menu` | `boolean` | `false` | Built-in cell context menu |
 | `frozenRows` | `frozen-rows` | `number` | `0` | Rows kept visible at the top |
+| `groupBy` | — | `RowGrouping \| null` | `null` | Rows in groups under header lines that stay at the top while their rows scroll: `{ key, label?, summary?, height? }` — `key` is a column key or `(row) => string`, `label`/`summary` take `{ key, rows }`. Groups keep the order `data` names them; sorting orders rows inside a group. Not drawn while grouped: `frozenRows`, row dragging |
 | `maxRows` | `max-rows` | `number` | `0` | 0 = unlimited; blocks `addRow()` and paste expansion |
 | `maxUndoSize` | `max-undo-size` | `number` | `100` | Undo stack size |
 | `selectable` | `selectable` | `boolean \| (row) => boolean` | `false` | Row checkbox selection; a function of the row decides per row (rejected rows: disabled checkbox, skipped by select-all, Shift-range, Shift+Space) |

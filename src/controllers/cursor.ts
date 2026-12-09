@@ -24,6 +24,8 @@ export interface CursorContext {
   /** Stable id of the row shown at `visualRow` (empty when there is none). */
   rowId(visualRow: number): string;
   rowHeight(): number;
+  /** Top edge of a row, from the top of the rows (the header excluded). */
+  rowTop(row: number): number;
   headerHeight(): number;
   frozenRowCount(): number;
   frozenRowsHeight(): number;
@@ -178,7 +180,7 @@ export class CursorController {
     if (!ac) return;
     const { host } = this.ctx;
 
-    const rowTop = ac.row * this.ctx.rowHeight() + this.ctx.headerHeight();
+    const rowTop = this.ctx.rowTop(ac.row) + this.ctx.headerHeight();
     const rowBottom = rowTop + this.ctx.rowHeight();
 
     // Frozen rows are always visible — only the horizontal scroll below applies to them.

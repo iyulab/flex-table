@@ -23,6 +23,7 @@ function setup(over: Partial<CursorContext> = {}) {
     columnKey: (i) => `c${i}`,
     rowId: (r) => `id-${r}`,
     rowHeight: () => 30,
+    rowTop: (row) => row * 30,
     headerHeight: () => 40,
     frozenRowCount: () => 0,
     frozenRowsHeight: () => 0,

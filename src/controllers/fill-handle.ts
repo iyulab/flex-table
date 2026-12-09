@@ -22,6 +22,10 @@ export interface FillHandleContext {
   editable(): boolean;
   selection: SelectionState;
   rowHeight(): number;
+  /** Top edge of a row, from the top of the rows (the header excluded). */
+  rowTop(row: number): number;
+  /** The row at that distance below the top of the rows. */
+  rowAt(y: number): number;
   headerHeight(): number;
   scrollLeft(): number;
   scrollTop(): number;
@@ -107,7 +111,7 @@ export class FillHandleController {
 
     const offsets = this.ctx.colLeftOffsets();
     const left = (offsets[range.endCol] ?? 0) + this.ctx.colWidth(cols[range.endCol]) - this.ctx.scrollLeft() - 4;
-    const top = this.ctx.headerHeight() + (range.endRow + 1) * this.ctx.rowHeight() - this.ctx.scrollTop() - 4;
+    const top = this.ctx.headerHeight() + this.ctx.rowTop(range.endRow) + this.ctx.rowHeight() - this.ctx.scrollTop() - 4;
 
     if (left < 0 || top < this.ctx.headerHeight()) return '';
 
@@ -168,7 +172,7 @@ export class FillHandleController {
     for (let i = 0; i < cols.length; i++) {
       if ((offsets[i] ?? 0) <= mx) colIdx = i;
     }
-    const rowIdx = Math.max(0, Math.min(this.ctx.rowCount() - 1, Math.floor(my / this.ctx.rowHeight())));
+    const rowIdx = Math.max(0, Math.min(this.ctx.rowCount() - 1, this.ctx.rowAt(my)));
 
     const { sourceRange: src } = this.drag;
     const dRow = rowIdx - src.endRow;
@@ -197,9 +201,9 @@ export class FillHandleController {
     if (range.endCol >= cols.length || range.endRow >= this.ctx.rowCount()) return '';
     const offsets = this.ctx.colLeftOffsets();
     const left = (offsets[range.startCol] ?? 0) - this.ctx.scrollLeft();
-    const top = this.ctx.headerHeight() + range.startRow * this.ctx.rowHeight() - this.ctx.scrollTop();
+    const top = this.ctx.headerHeight() + this.ctx.rowTop(range.startRow) - this.ctx.scrollTop();
     const width = (offsets[range.endCol] ?? 0) + this.ctx.colWidth(cols[range.endCol]) - (offsets[range.startCol] ?? 0);
-    const height = (range.endRow - range.startRow + 1) * this.ctx.rowHeight();
+    const height = this.ctx.rowTop(range.endRow) + this.ctx.rowHeight() - this.ctx.rowTop(range.startRow);
     return html`<div class="ft-fill-preview" style="inset-inline-start:${left}px;top:${top}px;width:${width}px;height:${height}px;"></div>`;
   }
 }

@@ -24,12 +24,13 @@ import type { ImportedSheet } from './export/xlsx-reader.js';
 import { readDelimited } from './export/delimited-reader.js';
 import { getCellValue, setCellValue } from './core/cell-value.js';
 import { computeAggregate } from './core/aggregate.js';
+import { groupView, RowGeometry, type GroupedView } from './core/row-groups.js';
 import { buildImport } from './export/import.js';
 import type { ImportReport } from './export/import.js';
 import type { CellPosition } from './core/selection.js';
 import type { SortCriteria } from './core/sorting.js';
 import type { ColumnFilter, FilterPredicate } from './core/filtering.js';
-import type { ColumnDefinition, DataRow, SelectionMode, DataMode } from './models/types.js';
+import type { ColumnDefinition, DataRow, SelectionMode, DataMode, RowGroup, RowGrouping } from './models/types.js';
 import { effectiveAlign } from './models/types.js';
 import type { FlexTableEventMap } from './events.js';
 import type { TemplateResult } from 'lit';
@@ -271,6 +272,14 @@ export class FlexTable extends LitElement {
   /** Number of rows to freeze at the top (always visible during vertical scroll). */
   @property({ type: Number, attribute: 'frozen-rows' })
   frozenRows: number = 0;
+
+  /**
+   * Draws the rows in groups, each under a header line that stays at the top while its rows scroll past — orders by
+   * due date, tasks by state. Groups stand in the order the data first names them and sorting orders the rows inside
+   * each. While grouped, `frozenRows` is not drawn and rows are not dragged into a new order.
+   */
+  @property({ attribute: false })
+  groupBy: RowGrouping | null = null;
 
   /**
    * Message shown when `data` is empty (no rows at all) and the table is not `loading`. Empty (the default) uses the
@@ -1559,7 +1568,44 @@ export class FlexTable extends LitElement {
   }
 
   private get _frozenRowCount(): number {
-    return Math.min(this.frozenRows, this._visibleRowCount);
+    return this.groupBy ? 0 : Math.min(this.frozenRows, this._visibleRowCount);
+  }
+
+  /** The groups in view — key, first visual row, row count. Empty when not grouped. */
+  private _groups: GroupedView['groups'] = [];
+  private _groupStarts: number[] = [];
+  private _groupRows = new Map<number, DataRow[]>();
+
+  private get _groupHeaderHeight(): number {
+    return this._groups.length ? (this.groupBy?.height ?? this.rowHeight) : 0;
+  }
+
+  /** Where rows sit vertically, from the top of the rows (the frozen band included) — group headers between them. */
+  private get _geo(): RowGeometry {
+    return new RowGeometry(this._visibleRowCount, this.rowHeight, this._groupStarts, this._groupHeaderHeight);
+  }
+
+  private _applyGroups(): void {
+    this._groupRows.clear();
+    const by = this.groupBy;
+    if (!by) {
+      if (this._groups.length) { this._groups = []; this._groupStarts = []; }
+      return;
+    }
+    const keyOf = typeof by.key === 'function'
+      ? (i: number) => String((by.key as (row: DataRow) => string)(this.data[i]))
+      : (i: number) => String(getCellValue(this.data[i], by.key as string) ?? '');
+    const view = groupView(this._sortedIndices, this._filteredIndices, keyOf);
+    this._sortedIndices = view.order;
+    this._groups = view.groups;
+    this._groupStarts = view.groups.map(g => g.start);
+  }
+
+  private _group(g: number): RowGroup {
+    const { key, start, count } = this._groups[g];
+    let rows = this._groupRows.get(g);
+    if (!rows) this._groupRows.set(g, (rows = this._sortedIndices.slice(start, start + count).map(i => this.data[i])));
+    return { key, rows };
   }
 
   private get frozenRowsHeight(): number {
@@ -1578,13 +1624,13 @@ export class FlexTable extends LitElement {
 
   /** 행 경계 `index`(행 `index` 의 위 선)의 뷰포트 y(호스트 기준). 고정 띠 뒤로 가려지는 본문 경계는 띠 아래 선에 붙인다. */
   private _rowBoundaryViewportY(index: number): number {
-    const top = this.headerHeight + index * this.rowHeight;
+    const top = this.headerHeight + this._geo.top(index);
     if (index <= this._frozenRowCount) return top;
     return Math.max(this.headerHeight + this.frozenRowsHeight, top - this._scrollTop);
   }
 
   private get totalBodyHeight(): number {
-    return Math.max(0, this._visibleRowCount - this._frozenRowCount) * this.rowHeight;
+    return this._geo.total - this.frozenRowsHeight;
   }
 
   private get visibleRange(): { start: number; end: number } {
@@ -1592,7 +1638,7 @@ export class FlexTable extends LitElement {
     // The header and the frozen band are sticky in the scroll flow: body row k sits `k * rowHeight`
     // below the band's lower edge, and `scrollTop` is how far that edge has scrolled — so the first
     // body row in view is `scrollTop / rowHeight` (subtracting the band again over-renders above).
-    const firstBodyRow = fr + Math.floor(Math.max(0, this._scrollTop) / this.rowHeight);
+    const firstBodyRow = Math.max(fr, this._geo.indexAt(Math.max(0, this._scrollTop) + this.frozenRowsHeight));
     const start = Math.max(fr, firstBodyRow - OVERSCAN);
     const bodyViewport = Math.max(0, this._viewportHeight - this.headerHeight - this.frozenRowsHeight);
     const visibleCount = Math.ceil(bodyViewport / this.rowHeight) + 1;
@@ -1842,7 +1888,7 @@ export class FlexTable extends LitElement {
     // Update ARIA live attributes — guard against no-op setAttribute calls that
     // can trigger MutationObserver → requestUpdate() in Lit dev mode.
     // 행 수는 머리글(1)·푸터 행을 포함한다(APG Data Grid) — 인덱스 1 이 머리글, 2 부터 데이터다.
-    const rowCount = String(1 + this._visibleRowCount + (this._hasFooter ? 1 : 0));
+    const rowCount = String(1 + this._visibleRowCount + this._groups.length + (this._hasFooter ? 1 : 0));
     const colCount = String(this.visibleColumns.length);
     if (this.getAttribute('aria-rowcount') !== rowCount) this.setAttribute('aria-rowcount', rowCount);
     if (this.getAttribute('aria-colcount') !== colCount) this.setAttribute('aria-colcount', colCount);
@@ -1861,6 +1907,7 @@ export class FlexTable extends LitElement {
     if (this.dataMode === 'server') {
       this._filteredIndices = Array.from({ length: this.data.length }, (_, i) => i);
       this._sortedIndices = this._filteredIndices;
+      this._applyGroups();
       return;
     }
 
@@ -1879,6 +1926,7 @@ export class FlexTable extends LitElement {
       // Map sorted filtered indices back to original data indices
       this._sortedIndices = sortedOfFiltered.map(si => this._filteredIndices[si]);
     }
+    this._applyGroups();
   }
 
   /**
@@ -2000,7 +2048,17 @@ export class FlexTable extends LitElement {
     const title = visible.find(c => c.card === 'title') ?? visible[0];
     const rest = visible.filter(c => c !== title);
     const cards = [];
+    let g = 0;
     for (let i = 0; i < this._visibleRowCount; i++) {
+      if (g < this._groups.length && this._groups[g].start === i) {
+        const group = this._group(g++);
+        const summary = this.groupBy!.summary?.(group);
+        cards.push(html`<li class="ft-card-group" part="group-header" data-group=${group.key}>
+            <span class="ft-group-label" part="group-label"><bdi>${this.groupBy!.label ? this.groupBy!.label(group) : group.key}</bdi></span>
+            <span class="ft-group-count" part="group-count">${group.rows.length.toLocaleString(document.documentElement.lang || undefined)}</span>
+            ${summary == null || summary === '' ? nothing : html`<span class="ft-group-summary" part="group-summary">${summary}</span>`}
+          </li>`);
+      }
       const dataIndex = this._toDataIndex(i);
       const row = this.data[dataIndex];
       if (!row) continue;
@@ -2148,9 +2206,7 @@ export class FlexTable extends LitElement {
     if (!rowEl || !rowEl.classList.contains('ft-row')) return;
 
     const colIndex = parseInt(cellEl.dataset.colIndex ?? '-1', 10);
-    const rowAttr = rowEl.style.top;
-    const top = parseInt(rowAttr, 10);
-    const rowIndex = Math.round(top / this.rowHeight);
+    const rowIndex = parseInt(rowEl.dataset.row ?? '-1', 10);
 
     if (colIndex < 0 || rowIndex < 0) return;
 
@@ -2667,7 +2723,7 @@ export class FlexTable extends LitElement {
     const ac = this._activeCell;
     if (!ac) return null;
     return root.querySelector<HTMLElement>(
-      `.ft-row[aria-rowindex="${ac.row + 2}"] .ft-cell[data-col-index="${ac.col}"]`);
+      `.ft-row[data-row="${ac.row}"] .ft-cell[data-col-index="${ac.col}"]`);
   }
 
   /**
@@ -3516,6 +3572,8 @@ export class FlexTable extends LitElement {
     editable: () => this.editable,
     selection: this._selection,
     rowHeight: () => this.rowHeight,
+    rowTop: (row) => this._geo.top(row),
+    rowAt: (y) => this._geo.indexAt(y),
     headerHeight: () => this.headerHeight,
     scrollLeft: () => this._scrollLeft,
     scrollTop: () => this._scrollTop,
@@ -3567,9 +3625,11 @@ export class FlexTable extends LitElement {
       return row ? this.getRowId(row) : '';
     },
     rowHeight: () => this.rowHeight,
+    rowTop: (row) => this._geo.top(row),
     headerHeight: () => this.headerHeight,
     frozenRowCount: () => this._frozenRowCount,
-    frozenRowsHeight: () => this.frozenRowsHeight,
+    // What stays at the top of the rows while they scroll: the frozen band, or the current group's header.
+    frozenRowsHeight: () => this.frozenRowsHeight + this._groupHeaderHeight,
     colLeftOffsets: () => this._colLeftOffsets,
     colWidth: (colIndex) => this._getColWidth(this.visibleColumns[colIndex]),
     emitCellSelect: (detail) => { this._emit('cell-select', detail); },
@@ -3685,11 +3745,13 @@ export class FlexTable extends LitElement {
     }
 
     const { start, end } = this.visibleRange;
-    const fr = this._frozenRowCount;
+    const geo = this._geo;
+    const frH = this.frozenRowsHeight;
     const rows = [];
     for (let i = start; i < end; i++) {
-      rows.push(this._renderRow(i, colStart, colEnd, pinnedIndices, (i - fr) * this.rowHeight));
+      rows.push(this._renderRow(i, colStart, colEnd, pinnedIndices, geo.top(i) - frH));
     }
+    const groupHeaders = this._renderGroupHeaders(start, end, geo, tw);
 
     const fillHandle = this._fillHandle.render();
     const rowDropIndicator = this._rowReorder.indicatorY != null
@@ -3710,6 +3772,7 @@ export class FlexTable extends LitElement {
       ${this._renderFrozenRows(colStart, colEnd, pinnedIndices)}
       <div class="ft-body" style="height: ${this.totalBodyHeight}px; width: ${tw}px;">
         ${rows}
+        ${groupHeaders}
       </div>
       ${this._hasFooter ? this._renderFooter(colStart, colEnd, pinnedIndices) : ''}
       ${rowDropIndicator}
@@ -3756,6 +3819,41 @@ export class FlexTable extends LitElement {
    */
   private _onRowCheckboxClick(e: MouseEvent): void {
     this._checkboxShiftPending = e.shiftKey;
+  }
+
+  /**
+   * The header lines of the groups in view. The group at the top of the view keeps its header under the column
+   * header until the next group's header pushes it out.
+   */
+  private _renderGroupHeaders(start: number, end: number, geo: RowGeometry, tw: number) {
+    if (!this._groups.length || end <= start) return nothing;
+    const by = this.groupBy!;
+    const h = this._groupHeaderHeight;
+    const first = Math.max(0, geo.groupsThrough(start) - 1);
+    const last = Math.max(first, geo.groupsThrough(end - 1) - 1);
+    const width = this._viewportWidth > 0 ? Math.min(tw, this._viewportWidth) : tw;
+    const out = [];
+    for (let g = first; g <= last; g++) {
+      const own = geo.headerTop(g);
+      const limit = (g + 1 < this._groups.length ? geo.headerTop(g + 1) : geo.total) - h;
+      const top = Math.min(Math.max(own, this._scrollTop), Math.max(own, limit));
+      const group = this._group(g);
+      const summary = by.summary?.(group);
+      const label = by.label ? by.label(group) : group.key;
+      const tip = typeof label === 'string' ? label : nothing;
+      out.push(html`
+        <div class="ft-group-header ${top > own ? 'ft-group-header-stuck' : ''}" part="group-header" role="row"
+          aria-rowindex=${this._groups[g].start + g + 2} data-group=${group.key}
+          style="top: ${top}px; height: ${h}px; width: ${tw}px;">
+          <div class="ft-group-header-cell" role="rowheader" aria-colspan=${this.visibleColumns.length}
+            style="inset-inline-start: ${this._scrollLeft}px; width: ${width}px; height: ${h}px;">
+            <span class="ft-group-label" part="group-label" title=${tip}><bdi>${label}</bdi></span>
+            <span class="ft-group-count" part="group-count">${group.rows.length.toLocaleString(document.documentElement.lang || undefined)}</span>
+            ${summary == null || summary === '' ? nothing : html`<span class="ft-group-summary" part="group-summary">${summary}</span>`}
+          </div>
+        </div>`);
+    }
+    return out;
   }
 
   private _renderFrozenRows(colStart: number, colEnd: number, pinnedIndices: number[]) {
@@ -3866,7 +3964,7 @@ export class FlexTable extends LitElement {
     }
 
     return html`
-      <div class="ft-footer" role="row" aria-rowindex=${this._visibleRowCount + 2} style="width: ${tw}px; height: ${rowH}px;">
+      <div class="ft-footer" role="row" aria-rowindex=${this._visibleRowCount + this._groups.length + 2} style="width: ${tw}px; height: ${rowH}px;">
         ${checkboxFooter}${rowNumFooter}
         ${footerCells}
       </div>
@@ -3904,8 +4002,8 @@ export class FlexTable extends LitElement {
     const isDraggingRow = this._rowReorder.isDragging(index);
     const rowNumCell = this.showRowNumbers ? html`
       <div class="ft-row-num ${isDraggingRow ? 'ft-col-dragging' : ''}"
-        style="position: absolute; top: 0; inset-inline-start: ${sl + prefixLeft}px; width: 48px; height: ${rowH}px; z-index: 2; cursor: ${this.editable ? 'grab' : 'pointer'};"
-        ${delegate('mousedown', (e: MouseEvent) => this._rowReorder.onNumMouseDown(e, index))}
+        style="position: absolute; top: 0; inset-inline-start: ${sl + prefixLeft}px; width: 48px; height: ${rowH}px; z-index: 2; cursor: ${this.editable && !this.groupBy ? 'grab' : 'pointer'};"
+        ${delegate('mousedown', (e: MouseEvent) => { if (!this.groupBy) this._rowReorder.onNumMouseDown(e, index); })}
         ${delegate('click', () => this._cursor.rowNumberClick(index, this.visibleColumns.length - 1))}>${dataIndex + 1}</div>
     ` : '';
 
@@ -3919,7 +4017,7 @@ export class FlexTable extends LitElement {
     }
 
     return html`
-      <div class="ft-row ${parity} ${isRowSelected ? 'ft-row-selected' : ''}" role="row" aria-rowindex=${index + 2}
+      <div class="ft-row ${parity} ${isRowSelected ? 'ft-row-selected' : ''}" role="row" aria-rowindex=${index + 2 + (this._groups.length ? this._geo.groupsThrough(index) : 0)} data-row=${index}
         style="top: ${top}px; height: ${rowH}px; width: ${tw}px;">
         ${checkboxCell}${rowNumCell}
         ${cells}
@@ -3955,7 +4053,10 @@ export class FlexTable extends LitElement {
     // The header and the frozen band are sticky in the scroll flow, so body row k sits
     // `k * rowHeight` below the band's lower edge and `scrollTop` is how far that edge has
     // scrolled. The head goes on the first row that is at least half in view.
-    return index === fr + Math.floor((this._scrollTop + this.rowHeight / 2) / this.rowHeight);
+    const geo = this._geo;
+    // A run never continues across a group header.
+    if (this._groups.length && geo.groupsThrough(index) !== geo.groupsThrough(index - 1)) return true;
+    return index === geo.indexAt(this._scrollTop + this.frozenRowsHeight + this._groupHeaderHeight + this.rowHeight / 2);
   }
 
   /** How a `mergeRepeated` cell joins its neighbours, or `null` when the column does not merge. */

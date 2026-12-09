@@ -280,6 +280,35 @@ export const flexTableStyles = css`
     inset-inline-start: 0;
   }
 
+  .ft-group-header {
+    display: block;
+    position: absolute;
+    inset-inline-start: 0;
+    z-index: 2;
+    background: var(--ft-group-header-bg, var(--ft-header-bg));
+    border-bottom: 1px solid var(--ft-border-color);
+    box-sizing: border-box;
+  }
+  .ft-group-header-cell {
+    position: absolute;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    box-sizing: border-box;
+    padding-inline: var(--ft-cell-padding-inline);
+    font-weight: var(--ft-header-font-weight);
+    color: var(--ft-header-text-color);
+    white-space: nowrap;
+  }
+  .ft-group-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis; /* ellipsis-ok: a text label is also the element's title */
+  }
+  .ft-group-count { font-weight: 400; opacity: 0.7; font-variant-numeric: tabular-nums; }
+  .ft-group-summary { margin-inline-start: auto; font-weight: 400; font-variant-numeric: tabular-nums; }
+
   .ft-cell {
     position: absolute;
     top: 0;
@@ -432,6 +461,19 @@ export const flexTableStyles = css`
     list-style: none;
     margin: 0;
     padding: 0;
+  }
+  .ft-card-group {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: var(--ft-cell-padding-block) var(--ft-cell-padding-inline);
+    background: var(--ft-group-header-bg, var(--ft-header-bg));
+    border-bottom: 1px solid var(--ft-border-color);
+    font-weight: var(--ft-header-font-weight);
+    color: var(--ft-header-text-color);
   }
   .ft-card {
     display: flex;
