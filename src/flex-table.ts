@@ -92,6 +92,13 @@ const UNCONSTRAINED_WARN_ROWS = 200;
  * @csspart card - One row's card
  * @csspart card-title - The card's title (the `card: 'title'` column, or the first visible one)
  * @csspart card-fields - The label/value list under the title
+ * @csspart empty - The place of the rows when there are none (the `empty` slot, or the built-in message)
+ * @csspart group-header - A group's header line (`groupBy`) — also the group line between cards
+ * @csspart group-label - The group's name in its header
+ * @csspart group-count - The group's row count
+ * @csspart group-summary - What `groupBy.summary` returned for the group
+ * @csspart sort-indicator - The sort mark in a sorted column's header (the marks themselves are `--ft-sort-asc-mark` / `--ft-sort-desc-mark`)
+ * @csspart column-menu-button - The menu button in each column header
  */
 @customElement('flex-table')
 export class FlexTable extends LitElement {
