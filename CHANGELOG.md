@@ -4,6 +4,8 @@
 
 ### Added
 
+- **A row cursor reaches the ends**: with `cursor="row"`, **Home** and **End** go to the first and last row and
+  **PageUp** / **PageDown** move a screenful. They moved to a cell of the same row before, which a row cursor does not show.
 - **The sort marks are tokens**: `--ft-sort-asc-mark` and `--ft-sort-desc-mark` (any string; `▲` `▼` as before), sized
   and coloured through the part `sort-indicator`. The mark is no longer part of the header's accessible name —
   `aria-sort` says the direction.

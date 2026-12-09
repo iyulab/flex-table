@@ -2724,6 +2724,17 @@ export class FlexTable extends LitElement {
       this._cursor.followSelection();
       return true;
     }
+    // A row has no first or last cell to go to: Home and End are the ends of the list, PageUp and PageDown a screenful.
+    if (!e.shiftKey && (e.key === 'Home' || e.key === 'End' || e.key === 'PageUp' || e.key === 'PageDown')) {
+      e.preventDefault();
+      const last = this._visibleRowCount - 1;
+      const page = Math.max(1, Math.floor(this.clientHeight / this.rowHeight) - 2);
+      const to = e.key === 'Home' ? 0 : e.key === 'End' ? last
+        : Math.max(0, Math.min(last, ac.row + (e.key === 'PageDown' ? page : -page)));
+      this._selection.setActive(to, ac.col);
+      this._cursor.followSelection();
+      return true;
+    }
     return false;
   }
 

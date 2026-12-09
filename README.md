@@ -354,7 +354,7 @@ table.moveCursorTo(rows[0].id);                                            // pu
 ```
 
 - The whole row is tinted with a bar at its start (`--ft-current-row-bg`, `--ft-active-color`); no cell ring, no cell range.
-- **Up** / **Down** move it. **Left** / **Right** are left to the scroller. **Tab** leaves the list — it is one stop. **Enter** and a click fire `row-activate` (`via` tells which) — a list with a preview beside it opens the row on `via: 'keyboard'` and lets the click only move the cursor.
+- **Up** / **Down** move it, **Home** / **End** go to the first and last row, **PageUp** / **PageDown** a screenful. **Left** / **Right** are left to the scroller. **Tab** leaves the list — it is one stop. **Enter** and a click fire `row-activate` (`via` tells which) — a list with a preview beside it opens the row on `via: 'keyboard'` and lets the click only move the cursor.
 - With `selectable`: **Space** ticks the row, **Shift+Up** / **Shift+Down** tick the rows passed over.
 - `moveCursorTo(id)` puts the cursor on a row, scrolls it into view and fires `cell-select`; `moveCursorTo(null)` takes it
   away. It answers `false` when the row is not in view (a filter hides it). It works with a cell cursor too.

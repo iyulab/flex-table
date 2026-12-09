@@ -76,6 +76,32 @@ describe('cursor="row"', () => {
     expect(row(1).classList.contains('ft-row-current')).toBe(true);
   });
 
+  it('End and Home go to the ends of the list, PageDown and PageUp a screenful — the row is drawn and the focus stays', async () => {
+    table = mount();
+    await settle(table);
+    const seen: Array<string | null> = [];
+    table.addEventListener('cell-select', (e) => seen.push((e as CustomEvent<{ id: string } | null>).detail?.id ?? null));
+    await userEvent.click(cell(0));
+    await userEvent.keyboard('{End}');
+    await settle(table);
+    expect(table.activeCell?.row).toBe(59);
+    expect(row(59).classList.contains('ft-row-current')).toBe(true);
+    expect(document.activeElement).toBe(table);
+    await userEvent.keyboard('{Home}');
+    await settle(table);
+    expect(table.activeCell?.row).toBe(0);
+    await userEvent.keyboard('{PageDown}');
+    await settle(table);
+    const page = table.activeCell!.row;
+    expect(page).toBeGreaterThan(3);
+    expect(page).toBeLessThan(10);
+    expect(row(page).getBoundingClientRect().bottom).toBeLessThanOrEqual(table.getBoundingClientRect().bottom + 1);
+    await userEvent.keyboard('{PageUp}');
+    await settle(table);
+    expect(table.activeCell?.row).toBe(0);
+    expect(seen).toEqual(['r0', 'r59', 'r0', `r${page}`, 'r0']);
+  });
+
   it('Space ticks the row under the cursor; Shift+Down ticks the rows passed over', async () => {
     table = mount();
     await settle(table);

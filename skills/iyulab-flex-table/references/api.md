@@ -19,7 +19,7 @@ All names below are members of the `FlexTable` class (`<flex-table>`).
 | `renderCard` | — | `(row, index) => unknown` | — | Draws one row's card in place of the default (title + label/value list) — the shape `u-rich-table` and `u-data-view` take |
 | `showContextMenu` | `show-context-menu` | `boolean` | `false` | Built-in cell context menu |
 | `frozenRows` | `frozen-rows` | `number` | `0` | Rows kept visible at the top |
-| `cursor` | `cursor` | `'cell' \| 'row'` | `'cell'` | `row` reads the grid as a list: the whole row is marked, Up/Down move it, Space ticks it and Shift+Up/Down tick the rows passed over (with `selectable`), Left/Right are left to the scroller. `cell-select` carries the row's `id` either way |
+| `cursor` | `cursor` | `'cell' \| 'row'` | `'cell'` | `row` reads the grid as a list: the whole row is marked, Up/Down move it, Home/End go to the ends, PageUp/PageDown a screenful, Space ticks it and Shift+Up/Down tick the rows passed over (with `selectable`), Left/Right are left to the scroller. `cell-select` carries the row's `id` either way |
 | `groupBy` | — | `RowGrouping \| null` | `null` | Rows in groups under header lines that stay at the top while their rows scroll: `{ key, label?, summary?, height? }` — `key` is a column key or `(row) => string`, `label`/`summary` take `{ key, rows }`. Groups keep the order `data` names them; sorting orders rows inside a group. Not drawn while grouped: `frozenRows`, row dragging |
 | `maxRows` | `max-rows` | `number` | `0` | 0 = unlimited; blocks `addRow()` and paste expansion |
 | `maxUndoSize` | `max-undo-size` | `number` | `100` | Undo stack size |
