@@ -145,4 +145,33 @@ describe('cursor="row"', () => {
     await settle(table);
     expect(table.activeCell).toEqual({ row: 3, col: 1 });
   });
+
+  it('Shift+Tab leaves the list backwards', async () => {
+    table = mount();
+    const before = document.createElement('button');
+    before.textContent = 'before';
+    document.body.insertBefore(before, table);
+    try {
+      await settle(table);
+      await userEvent.click(cell(3));
+      await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+      expect(document.activeElement).toBe(before);
+    } finally { before.remove(); }
+  });
+
+  it('Tab passes through a list that has no cursor yet', async () => {
+    table = mount();
+    const before = document.createElement('button');
+    const after = document.createElement('button');
+    document.body.insertBefore(before, table);
+    document.body.appendChild(after);
+    try {
+      await settle(table);
+      before.focus();
+      await userEvent.keyboard('{Tab}');
+      expect(document.activeElement).toBe(table);
+      await userEvent.keyboard('{Tab}');
+      expect(document.activeElement).toBe(after);
+    } finally { before.remove(); after.remove(); }
+  });
 });

@@ -364,6 +364,16 @@ The cursor and the ticked rows are two things: the cursor is where you are readi
 A list rarely wants the ⋮ button standing in every header: `flex-table::part(column-menu-button) { opacity: 0; }` quiets it
 (bring it back on `:hover` / `:focus-within`). The column menu still opens from the header's context menu and the keyboard.
 
+The sort mark in a header is the part `sort-indicator`, with `sort-indicator-asc` or `sort-indicator-desc` beside it. To
+draw your own mark, hide the built-in one and write yours:
+
+```css
+flex-table::part(sort-indicator) { font-size: 0; }
+flex-table::part(sort-indicator)::before { font-size: 12px; }
+flex-table::part(sort-indicator-asc)::before { content: '↑'; }
+flex-table::part(sort-indicator-desc)::before { content: '↓'; }
+```
+
 ### When there are no rows
 
 With nothing to show the table keeps its header and writes one line (`empty-message`, or `no-matching-message` when a

@@ -4,6 +4,8 @@
 
 ### Added
 
+- **The sort mark in a header is a part**: `sort-indicator`, with `sort-indicator-asc` or `sort-indicator-desc`, so a theme
+  can draw its own mark. The built-in marks are unchanged.
 - **Rows in groups — `groupBy`.** `table.groupBy = { key, label?, summary?, height? }` draws the rows under header lines, one
   per group, each with its row count and whatever `summary` returns (a total, a note). The header of the group in view stays
   under the column header while its rows scroll. Groups keep the order the data names them and sorting orders the rows inside
