@@ -6,7 +6,7 @@ import { buildXlsx } from './export/xlsx-writer.js';
 import { exportData } from './export/export.js';
 import type { ColumnDefinition, DataRow } from './models/types.js';
 import { effectiveAlign } from './models/types.js';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 
 function createElement(): FlexTable {
   const el = document.createElement('flex-table') as FlexTable;

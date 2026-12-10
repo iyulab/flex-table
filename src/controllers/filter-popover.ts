@@ -2,15 +2,15 @@ import { html, nothing } from 'lit';
 import { t } from '../locale.js';
 import { editableNumber } from '../clipboard/clipboard.js';
 // The from/to bounds are `u-date-picker`s (registers the tag).
-import '@iyulab/components/dist/components/date-picker/UDatePicker.js';
-import { parseNumber } from '@iyulab/components/dist/utilities/format.js';
+import '@iyulab/components/date-picker';
+import { parseNumber } from '@iyulab/components/utilities/format';
 import { filterModelPredicate } from '../core/filter-model.js';
 import { calendarOpen } from '../core/calendar-state.js';
 import type { FilterModel, NumericOp, TextFilterMode } from '../core/filter-model.js';
 import type { FilterPredicate } from '../core/filtering.js';
-import type { CompositionTracker } from '@iyulab/components/dist/utilities/composition.js';
+import type { CompositionTracker } from '@iyulab/components/utilities/composition';
 import type { ColumnDefinition } from '../models/types.js';
-import { delegate } from '@iyulab/components/dist/utilities/listenInShadow.js';
+import { delegate } from '@iyulab/components/utilities/listen-in-shadow';
 
 /** What the filter popover needs from the table — the controller owns the popover's state and controls, the table owns the filters. */
 export interface FilterPopoverContext {

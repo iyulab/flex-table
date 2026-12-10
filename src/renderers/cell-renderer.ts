@@ -2,7 +2,7 @@ import { html } from 'lit';
 import type { ColumnDefinition, DataRow } from '../models/types.js';
 import { formatPattern } from './format.js';
 // 서브패스 — 배럴은 커스텀 엘리먼트 등록 46개를 부수효과로 끌어온다(locale.ts 참조).
-import { formatDate as formatLocaleDate, formatNumber as formatLocaleNumber } from '@iyulab/components/dist/utilities/format.js';
+import { formatDate as formatLocaleDate, formatNumber as formatLocaleNumber } from '@iyulab/components/utilities/format';
 
 /**
  * Render a cell value using the column's custom renderer or built-in type rendering.

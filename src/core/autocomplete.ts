@@ -1,4 +1,4 @@
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 import { getCellValue } from './cell-value.js';
 import type { DataRow } from '../models/types.js';
 

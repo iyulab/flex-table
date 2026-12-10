@@ -1,7 +1,7 @@
 import type { ColumnDefinition, DataRow } from '../models/types.js';
 import { getCellValue } from './cell-value.js';
 import { readCellDate } from './date-value.js';
-import { compareText } from '@iyulab/components/dist/utilities/collation.js';
+import { compareText } from '@iyulab/components/utilities/collation';
 
 /**
  * Sort direction.

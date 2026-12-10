@@ -1,7 +1,7 @@
 import { html } from 'lit';
 import { t } from '../locale.js';
-import { isImeComposing } from '@iyulab/components/dist/utilities/keyboard.js';
-import type { CompositionTracker } from '@iyulab/components/dist/utilities/composition.js';
+import { isImeComposing } from '@iyulab/components/utilities/keyboard';
+import type { CompositionTracker } from '@iyulab/components/utilities/composition';
 import { getCellValue, setCellValue } from '../core/cell-value.js';
 import type { FlexTableEventMap } from '../events.js';
 import type { ColumnDefinition, DataRow } from '../models/types.js';

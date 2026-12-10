@@ -1,6 +1,6 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import { t } from '../locale.js';
-import { delegate } from '@iyulab/components/dist/utilities/listenInShadow.js';
+import { delegate } from '@iyulab/components/utilities/listen-in-shadow';
 
 /** What the comment popup needs from the table — the controller owns the popup, the table owns the comments. */
 export interface CommentPopupContext {

@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 import type { ColumnDefinition } from '../models/types.js';
 import { buildImport, matchHeaders } from './import.js';
 import { detectDelimiter, readDelimited } from './delimited-reader.js';

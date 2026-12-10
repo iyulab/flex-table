@@ -3,7 +3,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { flexTableStyles } from './styles/flex-table.styles.js';
 import { renderCell } from './renderers/cell-renderer.js';
 import { t } from './locale.js';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 import { SelectionState } from './core/selection.js';
 import { EditingState } from './core/editing.js';
 import { RowSelectionState } from './core/row-selection.js';
@@ -16,7 +16,7 @@ import type { FilterModel, FilterModels } from './core/filter-model.js';
 import { UndoStack } from './core/undo.js';
 import { editableDate, editableDateTime, editableNumber, parseValueForColumn } from './clipboard/clipboard.js';
 // The date and datetime cell editor (registers `u-date-picker`).
-import '@iyulab/components/dist/components/date-picker/UDatePicker.js';
+import '@iyulab/components/date-picker';
 import { exportData, exportDataBlob, downloadBlob, getExportExtension } from './export/export.js';
 import type { ExportFormat } from './export/export.js';
 import { readXlsx } from './export/xlsx-reader.js';
@@ -50,9 +50,9 @@ import { autocompleteCandidates, stepAutocomplete, type AutocompleteState } from
 import { validateEdit } from './core/edit-validation.js';
 import { headerMenuPlan, bodyMenuPlan, type HeaderMenuAction, type BodyMenuAction } from './core/menu-plan.js';
 import { calendarOpen } from './core/calendar-state.js';
-import { isImeComposing } from '@iyulab/components/dist/utilities/keyboard.js';
-import { CompositionTracker, replayInput } from '@iyulab/components/dist/utilities/composition.js';
-import { delegate } from '@iyulab/components/dist/utilities/listenInShadow.js';
+import { isImeComposing } from '@iyulab/components/utilities/keyboard';
+import { CompositionTracker, replayInput } from '@iyulab/components/utilities/composition';
+import { delegate } from '@iyulab/components/utilities/listen-in-shadow';
 
 /** How a `mergeRepeated` cell joins the cells above and below it in its column. */
 interface MergeState { continues: boolean; opensDown: boolean; headParity: 'even' | 'odd' }

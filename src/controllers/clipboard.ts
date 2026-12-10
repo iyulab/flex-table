@@ -1,6 +1,6 @@
 import { copyToClipboard, parseValueForColumn } from '../clipboard/clipboard.js';
-import { decodeTsv } from '@iyulab/components/dist/utilities/tsv.js';
-import { copyFromKey, isTextEntry, pasteFromKey } from '@iyulab/components/dist/utilities/clipboard.js';
+import { decodeTsv } from '@iyulab/components/utilities/tsv';
+import { copyFromKey, isTextEntry, pasteFromKey } from '@iyulab/components/utilities/clipboard';
 import { getCellValue, setCellValue } from '../core/cell-value.js';
 import type { CellPosition, CellRange, SelectionState } from '../core/selection.js';
 import type { FlexTableEventMap } from '../events.js';

@@ -1,4 +1,4 @@
-import { parseDate, parseDateTime } from '@iyulab/components/dist/utilities/format.js';
+import { parseDate, parseDateTime } from '@iyulab/components/utilities/format';
 import type { ColumnDefinition, DataRow } from '../models/types.js';
 import { columnHasValue } from './autocomplete.js';
 

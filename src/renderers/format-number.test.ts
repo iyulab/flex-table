@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 import { applyFormat, formatPattern, isDateFormat } from './format.js';
 import { renderCell } from './cell-renderer.js';
 

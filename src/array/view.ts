@@ -7,7 +7,7 @@ import type { SortCriteria } from '../core/sorting.js';
 import type { ColumnDefinition, DataRow } from '../models/types.js';
 import { DEFAULT_MAX_ROWS, type FetchAllOptions } from '../core/fetch-all.js';
 import { RowLimitError } from '../core/source-error.js';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 
 export interface ComputeArrayViewOptions<T> {
   search: string;

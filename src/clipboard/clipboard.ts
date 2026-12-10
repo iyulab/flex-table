@@ -1,10 +1,10 @@
 import type { CellRange } from '../core/selection.js';
 import type { ColumnDefinition, DataRow } from '../models/types.js';
 
-import { encodeTsv } from '@iyulab/components/dist/utilities/tsv.js';
-import { parseDate, parseDateTime, parseNumber } from '@iyulab/components/dist/utilities/format.js';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
-import { readDateValue, writePlainDate, writePlainDateTime } from '@iyulab/components/dist/utilities/dateValue.js';
+import { encodeTsv } from '@iyulab/components/utilities/tsv';
+import { parseDate, parseDateTime, parseNumber } from '@iyulab/components/utilities/format';
+import { Locale } from '@iyulab/components/utilities/locale';
+import { readDateValue, writePlainDate, writePlainDateTime } from '@iyulab/components/utilities/date-value';
 import { t } from '../locale.js';
 import { getCellValue } from '../core/cell-value.js';
 import { exportDate, exportDateText } from '../export/values.js';

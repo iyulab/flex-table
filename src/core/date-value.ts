@@ -1,4 +1,4 @@
-import { readDateValue } from '@iyulab/components/dist/utilities/dateValue.js';
+import { readDateValue } from '@iyulab/components/utilities/date-value';
 
 /** Text shaped like an ISO date (`YYYY-MM-DD…`) — when the strict reader rejects it, the day does not exist. */
 const ISO_SHAPED = /^\s*\d{4}-\d{2}-\d{2}/;

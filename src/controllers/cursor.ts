@@ -1,4 +1,4 @@
-import { isFromControl } from '@iyulab/components/dist/utilities/elements.js';
+import { isFromControl } from '@iyulab/components/utilities/elements';
 import type { CellPosition, SelectionState } from '../core/selection.js';
 import type { FlexTableEventMap } from '../events.js';
 

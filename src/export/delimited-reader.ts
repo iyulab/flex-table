@@ -1,4 +1,4 @@
-import { decodeDelimited } from '@iyulab/components/dist/utilities/tsv.js';
+import { decodeDelimited } from '@iyulab/components/utilities/tsv';
 import type { ImportedSheet } from './xlsx-reader.js';
 
 const CANDIDATES = [',', ';', '\t'] as const;

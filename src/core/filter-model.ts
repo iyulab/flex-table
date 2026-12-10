@@ -1,5 +1,5 @@
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
-import { foldForSearch } from '@iyulab/components/dist/utilities/search.js';
+import { Locale } from '@iyulab/components/utilities/locale';
+import { foldForSearch } from '@iyulab/components/utilities/search';
 import type { ColumnDefinition } from '../models/types.js';
 import type { FilterPredicate } from './filtering.js';
 import { readCellDate } from './date-value.js';

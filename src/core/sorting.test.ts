@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 import { computeSortedIndices, toggleSort } from './sorting.js';
 import type { SortCriteria } from './sorting.js';
 import type { ColumnDefinition, DataRow } from '../models/types.js';

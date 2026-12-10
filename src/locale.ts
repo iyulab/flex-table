@@ -2,7 +2,7 @@
 // 커스텀 엘리먼트 등록이 **전부 부수효과로 딸려 온다**(46개) — 소비자 번들이 그만큼 커지고,
 // 이 패키지의 타깃 크기 게이트가 «등록된 태그» 를 도출하는 축에서도 남의 태그 45개를 본다
 // (실측: 그 게이트가 이 변경의 첫 판을 정확히 그 이유로 빨갛게 만들었다).
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 
 /**
  * `@iyulab/flex-table` 가 스스로 그리는 chrome 문자열의 로케일 묶음.

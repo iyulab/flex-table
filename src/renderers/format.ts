@@ -5,9 +5,9 @@
 
 import { readCellDate } from '../core/date-value.js';
 // 숫자 서식 코드는 components 의 정본 하나가 읽는다 — 표 · 시트 · 위젯이 같은 어휘를 쓴다.
-import { applyNumberFormat, type FormattedNumber } from '@iyulab/components/dist/utilities/numberFormat.js';
+import { applyNumberFormat, type FormattedNumber } from '@iyulab/components/utilities/number-format';
 
-export type { FormattedNumber, FormatTone } from '@iyulab/components/dist/utilities/numberFormat.js';
+export type { FormattedNumber, FormatTone } from '@iyulab/components/utilities/number-format';
 
 /** Whether `code` is a date/time pattern: date letters outside quotes and brackets, no digit placeholders. */
 export function isDateFormat(code: string): boolean {

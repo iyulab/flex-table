@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 import './flex-table.js';
 import type { FlexTable } from './flex-table.js';
 import type { ColumnDefinition, DataRow } from './models/types.js';

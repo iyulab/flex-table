@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
+import { Locale } from '@iyulab/components/utilities/locale';
 import { renderCell } from '../../src/renderers/cell-renderer.js';
 import { applyFormat } from '../../src/renderers/format.js';
 import type { ColumnDefinition } from '../../src/models/types.js';
