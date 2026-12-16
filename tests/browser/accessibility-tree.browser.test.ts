@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import '../../src/index.js';
 import type { FlexTable } from '../../src/flex-table.js';
-import { axActive, axFirst } from './ax.js';
+import { axActive, axFirst, axTree } from './ax.js';
 
 /**
  * What a screen reader receives as the keyboard moves — read from Chromium's accessibility tree
@@ -52,6 +52,23 @@ describe('flex-table — accessibility tree', () => {
     expect(await axActive()).toMatchObject({ role: 'gridcell', name: 'b2' });
     await press('{Control>}{Home}{/Control}{ArrowUp}');
     expect(await axActive()).toMatchObject({ role: 'columnheader', name: expect.stringContaining('A') });
+  });
+
+  it('every row sits in the grid and the row checkbox is inside a cell', async () => {
+    await mount();
+    table.selectable = true;
+    await table.updateComplete;
+    const nodes = (await axTree()) as unknown as { nodeId: string; parentId?: string; ignored?: boolean; role?: { value: string } }[];
+    const byId = new Map(nodes.map((n) => [n.nodeId, n]));
+    const parentRole = (n: { parentId?: string }) => {
+      let p = byId.get(n.parentId ?? '');
+      while (p && (p.ignored || ['generic', 'none', 'LabelText'].includes(p.role?.value ?? ''))) p = byId.get(p.parentId ?? '');
+      return p?.role?.value;
+    };
+    const roles = (role: string) => new Set(nodes.filter((n) => !n.ignored && n.role?.value === role).map(parentRole));
+    expect(roles('row')).toEqual(new Set(['rowgroup']));
+    expect(roles('rowgroup')).toEqual(new Set(['grid']));
+    expect(roles('checkbox')).toEqual(new Set(['columnheader', 'gridcell']));
   });
 
   it('NEGATIVE with nothing focused there is no current node', async () => {

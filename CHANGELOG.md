@@ -1,5 +1,21 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- **The selection checkbox and the row number are grid cells.** They stood in the row without a role, so a screen reader met
+  a checkbox that belonged to no cell. With `selectable` or `showRowNumbers` they now count in `aria-colcount` and come first
+  in `aria-colindex` — the first data column is 2 with one of them and 3 with both. A test that finds a cell by
+  `aria-colindex` in such a table has to count them; `data-col-index` still counts the data columns from 0.
+
+### Fixed
+
+- **Rows belong to the grid.** A focusable wrapper without a role stood between `role="grid"` and its rows; it is a
+  `rowgroup` now.
+- **A table drawn as cards, or with no columns, carries no `aria-rowcount` and `aria-colcount`.** They stayed on the element
+  after the grid role was gone; without columns the role is gone as well.
+
 ## [0.83.0] - 2026-12-16
 
 ### Changed — breaking

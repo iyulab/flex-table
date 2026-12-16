@@ -438,6 +438,11 @@ export class FlexTable extends LitElement {
   @state()
   private _screenWidth = 0;
 
+  /** 행과 칸을 그리는가 — 카드는 목록이고, 열이 없으면 안내 글뿐이다. */
+  private get _isGrid(): boolean {
+    return !this._cardsActive && this.visibleColumns.length > 0;
+  }
+
   /** 행을 카드로 그리는가 — `layout` 과 폭(창 · 호스트 · 열 합계). */
   private get _cardsActive(): boolean {
     if (this.layout === 'cards') return true;
@@ -1917,8 +1922,8 @@ export class FlexTable extends LitElement {
   }
 
   protected updated(changedProps: PropertyValues): void {
-    // 카드에서는 그리드 역할을 내려놓는다 — 안쪽은 목록이다. 표로 돌아오면 되돌린다.
-    const role = this._cardsActive ? null : 'grid';
+    // 카드(안쪽은 목록)와 열이 없는 표(행이 없다)에서는 그리드 역할을 내려놓는다. 표로 돌아오면 되돌린다.
+    const role = this._isGrid ? 'grid' : null;
     if (this.getAttribute('role') !== role) {
       if (role) this.setAttribute('role', role);
       else this.removeAttribute('role');
@@ -1943,9 +1948,12 @@ export class FlexTable extends LitElement {
     // can trigger MutationObserver → requestUpdate() in Lit dev mode.
     // 행 수는 머리글(1)·푸터 행을 포함한다(APG Data Grid) — 인덱스 1 이 머리글, 2 부터 데이터다.
     const rowCount = String(1 + this._visibleRowCount + this._groups.length + (this._hasFooter ? 1 : 0));
-    const colCount = String(this.visibleColumns.length);
-    if (this.getAttribute('aria-rowcount') !== rowCount) this.setAttribute('aria-rowcount', rowCount);
-    if (this.getAttribute('aria-colcount') !== colCount) this.setAttribute('aria-colcount', colCount);
+    // 그리드가 아니면 개수 속성도 역할과 함께 내려놓는다.
+    const colCount = String(this._leadingCellCount + this.visibleColumns.length);
+    for (const [name, count] of [['aria-rowcount', rowCount], ['aria-colcount', colCount]] as const) {
+      if (!this._isGrid) this.removeAttribute(name);
+      else if (this.getAttribute(name) !== count) this.setAttribute(name, count);
+    }
     if (this.loading) {
       if (this.getAttribute('aria-busy') !== 'true') this.setAttribute('aria-busy', 'true');
     } else if (this.hasAttribute('aria-busy')) {
@@ -3133,7 +3141,7 @@ export class FlexTable extends LitElement {
       <div class=${dragClasses}
         role="columnheader"
         tabindex="-1"
-        aria-colindex=${colIndex + 1}
+        aria-colindex=${this._leadingCellCount + colIndex + 1}
         data-col-index=${colIndex}
         style=${cellStyle}
         aria-sort=${ariaSortValue ?? nothing}
@@ -3761,7 +3769,7 @@ export class FlexTable extends LitElement {
 
   render() {
     // tabindex=-1: 내용이 넘치는 스크롤 컨테이너는 브라우저가 스스로 Tab 정지로 만든다(빈 표에서 둘째 정지가 생겼다) — 표의 Tab 정지는 호스트 하나다.
-    return html`<div class="ft-base" part="base" tabindex="-1" @scroll=${this._onScroll}>${this._cardsActive ? this._renderCards() : this._renderContent()}</div><div class="ft-density-probe" aria-hidden="true"></div>`;
+    return html`<div class="ft-base" part="base" role=${this._isGrid ? 'rowgroup' : nothing} tabindex="-1" @scroll=${this._onScroll}>${this._cardsActive ? this._renderCards() : this._renderContent()}</div><div class="ft-density-probe" aria-hidden="true"></div>`;
   }
 
   private _renderContent() {
@@ -3795,7 +3803,8 @@ export class FlexTable extends LitElement {
     let prefixLeft = 0;
     const sl = this._scrollLeft;
     const selectAllHeader = this.selectable
-      ? html`<div class="ft-checkbox-header"
+      ? html`<div class="ft-checkbox-header" role="columnheader" aria-colindex="1"
+            aria-label=${this._rowSelection.mode === 'multi' ? nothing : t('selectRow')}
             style="position: absolute; top: 0; inset-inline-start: ${sl + prefixLeft}px; width: ${this._checkboxColWidth}px; height: ${hdrH}px; z-index: 4;">
           ${this._rowSelection.mode === 'multi' ? html`
             <!-- 칸 전체가 누르는 자리다(라벨) — 체크 상자는 16px 그대로. -->
@@ -3810,7 +3819,7 @@ export class FlexTable extends LitElement {
     if (this.selectable) prefixLeft += this._checkboxColWidth;
 
     const rowNumHeader = this.showRowNumbers
-      ? html`<div class="ft-row-num-header"
+      ? html`<div class="ft-row-num-header" role="columnheader" aria-colindex=${this._leadingCellCount}
             style="position: absolute; top: 0; inset-inline-start: ${sl + prefixLeft}px; width: 48px; height: ${hdrH}px; z-index: 4;">#</div>` : '';
 
     // --- Header cells (pinned outside range + visible range) ---
@@ -3948,7 +3957,7 @@ export class FlexTable extends LitElement {
         <div class="ft-group-header ${top > own ? 'ft-group-header-stuck' : ''}" part="group-header" role="row"
           aria-rowindex=${this._groups[g].start + g + 2} data-group=${group.key}
           style="top: ${top}px; height: ${h}px; width: ${tw}px;">
-          <div class="ft-group-header-cell" role="rowheader" aria-colspan=${this.visibleColumns.length}
+          <div class="ft-group-header-cell" role="rowheader" aria-colspan=${this._leadingCellCount + this.visibleColumns.length}
             style="inset-inline-start: ${this._scrollLeft}px; width: ${width}px; height: ${h}px;">
             <span class="ft-group-label" part="group-label" title=${tip}><bdi>${label}</bdi></span>
             <span class="ft-group-count" part="group-count">${group.rows.length.toLocaleString(document.documentElement.lang || undefined)}</span>
@@ -3973,6 +3982,11 @@ export class FlexTable extends LitElement {
         ${frozenRows}
       </div>
     `;
+  }
+
+  /** The cells a row draws before its data columns — the selection checkbox and the row number. They are cells of the grid, so `aria-colindex` counts them. */
+  private get _leadingCellCount(): number {
+    return (this.selectable ? 1 : 0) + (this.showRowNumbers ? 1 : 0);
   }
 
   /** A footer row shows when `footerData` is set or a shown column has an `aggregate` (client mode). */
@@ -4022,13 +4036,13 @@ export class FlexTable extends LitElement {
     const sl = this._scrollLeft;
     let prefixLeft = 0;
     const checkboxFooter = this.selectable
-      ? html`<div class="ft-footer-cell ft-checkbox-cell"
+      ? html`<div class="ft-footer-cell ft-checkbox-cell" role="gridcell" aria-colindex="1"
             style="position: absolute; top: 0; inset-inline-start: ${sl + prefixLeft}px; width: ${this._checkboxColWidth}px; height: ${rowH}px; z-index: 2;"></div>`
       : '';
     if (this.selectable) prefixLeft += this._checkboxColWidth;
 
     const rowNumFooter = this.showRowNumbers
-      ? html`<div class="ft-footer-cell ft-row-num"
+      ? html`<div class="ft-footer-cell ft-row-num" role="gridcell" aria-colindex=${this._leadingCellCount}
             style="position: absolute; top: 0; inset-inline-start: ${sl + prefixLeft}px; width: 48px; height: ${rowH}px; z-index: 2;"></div>`
       : '';
 
@@ -4041,7 +4055,7 @@ export class FlexTable extends LitElement {
         ? `position: absolute; top: 0; inset-inline-start: ${this._getPinnedRightLeft(pi)}px; width: ${width}px; height: ${rowH}px; z-index: 2;`
         : `position: absolute; top: 0; inset-inline-start: ${sl + this._getPinnedLeft(pi)}px; width: ${width}px; height: ${rowH}px; z-index: 2;`;
       footerCells.push(html`
-        <div class="ft-footer-cell ft-pinned" role="gridcell" aria-colindex=${pi + 1} style=${pStyle}>
+        <div class="ft-footer-cell ft-pinned" role="gridcell" aria-colindex=${this._leadingCellCount + pi + 1} style=${pStyle}>
           ${this._footerContent(col)}</div>
       `);
     }
@@ -4061,7 +4075,7 @@ export class FlexTable extends LitElement {
         cellStyle = `inset-inline-start: ${left}px; width: ${width}px; height: ${rowH}px;`;
       }
       footerCells.push(html`
-        <div class="ft-footer-cell ${isPinned ? 'ft-pinned' : ''}" role="gridcell" aria-colindex=${i + 1} style=${cellStyle}>
+        <div class="ft-footer-cell ${isPinned ? 'ft-pinned' : ''}" role="gridcell" aria-colindex=${this._leadingCellCount + i + 1} style=${cellStyle}>
           ${this._footerContent(col)}</div>
       `);
     }
@@ -4089,7 +4103,7 @@ export class FlexTable extends LitElement {
     const sl = this._scrollLeft;
     let prefixLeft = 0;
     const checkboxCell = this.selectable ? html`
-      <div class="ft-checkbox-cell"
+      <div class="ft-checkbox-cell" role="gridcell" aria-colindex="1"
         style="position: absolute; top: 0; inset-inline-start: ${sl + prefixLeft}px; width: ${this._checkboxColWidth}px; height: ${rowH}px; z-index: 2;">
         <!-- 행 체크박스는 Tab 정지점이 아니다 — 그리드(호스트)가 하나의 정지점이고 행 선택은 Shift+Space 다.
              렌더된 행마다 정지점이면 표 하나를 지나는 데 Tab 이 행 수만큼 든다. -->
@@ -4104,7 +4118,7 @@ export class FlexTable extends LitElement {
 
     const isDraggingRow = this._rowReorder.isDragging(index);
     const rowNumCell = this.showRowNumbers ? html`
-      <div class="ft-row-num ${isDraggingRow ? 'ft-col-dragging' : ''}"
+      <div class="ft-row-num ${isDraggingRow ? 'ft-col-dragging' : ''}" role="rowheader" aria-colindex=${this._leadingCellCount}
         style="position: absolute; top: 0; inset-inline-start: ${sl + prefixLeft}px; width: 48px; height: ${rowH}px; z-index: 2; cursor: ${this.editable && !this.groupBy ? 'grab' : 'pointer'};"
         ${delegate('mousedown', (e: MouseEvent) => { if (!this.groupBy) this._rowReorder.onNumMouseDown(e, index); })}
         ${delegate('click', () => this._cursor.rowNumberClick(index, this.visibleColumns.length - 1))}>${dataIndex + 1}</div>
@@ -4217,7 +4231,7 @@ export class FlexTable extends LitElement {
     if (isEditing) {
       return html`
         <div class="ft-cell ft-editing ft-active ${isPinned ? 'ft-pinned' : ''}" role="gridcell"
-          aria-colindex=${colIndex + 1}
+          aria-colindex=${this._leadingCellCount + colIndex + 1}
           data-col-index=${colIndex}
           aria-selected="true"
           aria-readonly=${readonly ? 'true' : nothing}
@@ -4258,7 +4272,7 @@ export class FlexTable extends LitElement {
       <div class=${hasComment ? classes + ' ft-has-comment' : classes}
         role="gridcell"
         tabindex="-1"
-        aria-colindex=${colIndex + 1}
+        aria-colindex=${this._leadingCellCount + colIndex + 1}
         data-col-index=${colIndex}
         aria-selected=${selected ? 'true' : 'false'}
         aria-readonly=${readonly ? 'true' : nothing}

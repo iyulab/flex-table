@@ -8,7 +8,7 @@ import type { FlexTable } from '../../src/flex-table.js';
  * 표는 보이는 행·열만 DOM 에 둔다. 인덱스가 없으면 스크린 리더는 «DOM 에 있는 것» 을 전체로 읽는다 —
  * 스크롤한 뒤 첫 행이 «1행» 이라고 말하고, 300행 표를 «20행» 이라고 말한다.
  * 규칙: 행 수는 머리글·푸터 행을 포함하고, 인덱스는 1부터이며 **화면 위치**(정렬 뒤의 순서)를 가리킨다.
- * 열 수·열 인덱스는 데이터 열만 센다(체크박스·행 번호 칸은 셀 역할이 없다).
+ * 열 수·열 인덱스는 행이 그리는 칸을 전부 센다 — 앞에 선 체크박스·행 번호 칸도 셀이다.
  */
 const ROWS = 300;
 const COLS = 12;
@@ -49,7 +49,7 @@ const rowsOf = (el: FlexTable) => [...el.shadowRoot!.querySelectorAll<HTMLElemen
 const idOf = (row: HTMLElement) => Number(row.querySelector('[role="gridcell"][aria-colindex="1"]')?.textContent?.trim());
 
 describe('flex-table — 가상화 그리드의 aria 인덱스', () => {
-  it('행 수는 머리글·푸터를 포함하고 열 수는 데이터 열이다', async () => {
+  it('행 수는 머리글·푸터를 포함하고, 앞 칸이 없으면 열 수는 데이터 열이다', async () => {
     const el = await mount({ footerData: { id: 'Σ' } });
     expect(el.getAttribute('aria-rowcount')).toBe(String(ROWS + 2));
     expect(el.getAttribute('aria-colcount')).toBe(String(COLS));
@@ -98,6 +98,48 @@ describe('flex-table — 가상화 그리드의 aria 인덱스', () => {
       expect(c.textContent?.trim()).toBe(`r${idOf(row)}c${ci - 1}`);
     }
     expect(Math.max(...cells.map((c) => Number(c.getAttribute('aria-colindex'))))).toBeGreaterThan(heads.length);
+  });
+
+  it('선택 · 행 번호 칸도 셀이다 — 행마다 바로 아래가 전부 셀 역할이고 인덱스는 1 부터 겹치지 않는다', async () => {
+    const el = await mount({ selectable: true, showRowNumbers: true, footerData: { id: 'Σ' } });
+    expect(el.getAttribute('aria-colcount')).toBe(String(COLS + 2));
+    const root = el.shadowRoot!;
+    const roles = { header: ['columnheader', 'columnheader', 'columnheader'], row: ['gridcell', 'rowheader', 'gridcell'], footer: ['gridcell', 'gridcell', 'gridcell'] };
+    for (const [line, expected] of Object.entries(roles)) {
+      const cells = [...root.querySelector(`.ft-${line}`)!.children].filter((c) => !c.matches('.ft-drop-indicator'));
+      expect(cells.slice(0, 3).map((c) => c.getAttribute('role')), line).toEqual(expected);
+      expect(cells.every((c) => /^(gridcell|columnheader|rowheader)$/.test(c.getAttribute('role') ?? '')), line).toBe(true);
+      const indices = cells.map((c) => Number(c.getAttribute('aria-colindex')));
+      expect(indices.slice(0, 3), line).toEqual([1, 2, 3]);
+      expect(new Set(indices).size, line).toBe(indices.length);
+    }
+  });
+
+  it('행 번호만 있으면 그것이 첫 칸이다', async () => {
+    const el = await mount({ showRowNumbers: true });
+    expect(el.getAttribute('aria-colcount')).toBe(String(COLS + 1));
+    expect(el.shadowRoot!.querySelector('.ft-row .ft-row-num')!.getAttribute('aria-colindex')).toBe('1');
+    expect(el.shadowRoot!.querySelector('.ft-row [data-col-index="0"]')!.getAttribute('aria-colindex')).toBe('2');
+  });
+
+  it('행이 없는 모양(카드 · 열 없음)은 그리드가 아니다 — 개수 속성도 없고, 표로 돌아오면 되살아난다', async () => {
+    const el = await mount();
+    const grid = () => ['role', 'aria-rowcount', 'aria-colcount'].map((a) => el.getAttribute(a));
+    const full = ['grid', String(ROWS + 1), String(COLS)];
+    expect(grid()).toEqual(full);
+    el.setAttribute('layout', 'cards');
+    await settle(el);
+    expect(grid()).toEqual([null, null, null]);
+    el.setAttribute('layout', 'table');
+    await settle(el);
+    expect(grid()).toEqual(full);
+    const columns = el.columns;
+    el.columns = [];
+    await settle(el);
+    expect(grid()).toEqual([null, null, null]);
+    el.columns = columns;
+    await settle(el);
+    expect(grid()).toEqual(full);
   });
 
   it('고정 행도 같은 규칙이다', async () => {

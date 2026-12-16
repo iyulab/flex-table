@@ -43,7 +43,7 @@ async function mount(editable = true) {
 
 const cell = (row: number, col: number) =>
   table.shadowRoot!.querySelector<HTMLElement>(
-    `.ft-row[aria-rowindex="${row + 2}"] .ft-cell[aria-colindex="${col + 1}"]`,
+    `.ft-row[aria-rowindex="${row + 2}"] .ft-cell[data-col-index="${col}"]`,
   )!;
 
 const settle = async () => {
