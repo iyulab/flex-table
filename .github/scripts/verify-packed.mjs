@@ -81,7 +81,7 @@ function entryPoints(pkg) {
 	visit(pkg.exports);
 	return [...out];
 }
-const RELATIVE_IMPORT = /(?:import|export)\s+(?:[\s\S]*?\sfrom\s*)?['"](\.[^'"]*)['"]/g;
+const RELATIVE_IMPORT = /(?:import|export)(?!\s+type\s+[{*\w])\s+(?:[\s\S]*?\sfrom\s*)?['"](\.[^'"]*)['"]/g;
 function resolveModule(abs) {
 	const cands = [abs];
 	if (/\.js$/.test(abs)) cands.push(abs.replace(/\.js$/, ".ts"), abs.replace(/\.js$/, ".tsx"));
