@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed — breaking
+
+- **`@iyulab/components` 4 is required** (peer `^4.0.0`). This package imports components through the named subpaths that
+  4.0 introduced, so 3.x no longer works with it; move both in the same install. The 4.0 changelog has the migration
+  table for an app's own imports.
+
 ## [0.82.0] - 2026-12-10
 
 ### Fixed
