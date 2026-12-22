@@ -120,4 +120,34 @@ describe('export file shape', () => {
     const sheet = await readXlsx(bytes.slice().buffer);
     expect(sheet.rows[0]).toEqual(['-1234', '2026-09-09']);
   });
+
+  it('⑹ a text with a line break is wrapped — NEGATIVE a one-line text keeps the default style', () => {
+    const bytes = exportData([{ note: '첫 줄\n둘째 줄', one: '한 줄' }], [
+      { key: 'note', label: 'Note' },
+      { key: 'one', label: 'One' },
+    ], 'xlsx') as Uint8Array;
+    const xml = sheetXml(bytes);
+    const wrap = /<c r="A2" t="str" s="(\d+)">/.exec(xml)?.[1];
+    expect(wrap, xml).toBeDefined();
+    const xfs = [...stylesXml(bytes).matchAll(/<xf [^>]*?(?:\/>|>.*?<\/xf>)/g)].map((m) => m[0]);
+    const cellXfs = xfs.slice(1); // 첫째는 cellStyleXfs 의 것
+    expect(cellXfs[Number(wrap)]).toContain('wrapText="1"');
+    expect(xml).toMatch(/<c r="B2" t="str"><v>/);
+  });
+
+  it('⑺ an empty value writes no cell (Excel counts an empty text cell as filled) — and reads back empty', async () => {
+    const cols: ColumnDefinition[] = [
+      { key: 'a', label: 'A' },
+      { key: 'n', label: 'N', type: 'number' },
+      { key: 'd', label: 'D', type: 'date' },
+      { key: 'z', label: 'Z' },
+    ];
+    const bytes = exportData([{ a: '', n: null, d: undefined, z: 'end' }], cols, 'xlsx') as Uint8Array;
+    const xml = sheetXml(bytes);
+    expect(xml).not.toMatch(/<c r="[ABC]2"/);
+    expect(xml).toMatch(/<c r="D2" t="str"><v>end<\/v><\/c>/);
+    const { readXlsx } = await import('./xlsx-reader.js');
+    const sheet = await readXlsx(bytes.slice().buffer);
+    expect(sheet.rows[0]).toEqual(['', '', '', 'end']);
+  });
 });

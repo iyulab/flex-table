@@ -15,6 +15,10 @@
   `rowgroup` now.
 - **A table drawn as cards, or with no columns, carries no `aria-rowcount` and `aria-colcount`.** They stayed on the element
   after the grid role was gone; without columns the role is gone as well.
+- **XLSX: a text with a line break shows on two lines in Excel.** The cell carried the break but no wrap style, so Excel ran
+  the lines together ("first linesecond line"); such cells are wrapped now.
+- **XLSX: an empty value writes no cell.** It was written as an empty text cell, which Excel counts as filled (`ISBLANK` is
+  false, `COUNTA` counts it). Reading the file back still gives an empty value.
 
 ## [0.83.0] - 2026-12-16
 

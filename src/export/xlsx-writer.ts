@@ -210,6 +210,8 @@ interface StyleTable {
   xml: string;
   /** Column index → `s` attribute for its numeric/date cells (absent = the fixed date or General). */
   byColumn: Map<number, number>;
+  /** `s` attribute for text with a line break — wrapped, so the break shows instead of running the lines together. */
+  wrap: number;
 }
 
 // 고정 스타일: 0 General · 1 날짜 · 2 머리글 굵게 · 3 날짜-시각. 열 서식은 4 부터.
@@ -257,6 +259,9 @@ function buildStyles(columns: ColumnDefinition[]): StyleTable {
     }
     byColumn.set(ci, xf);
   });
+  // 줄바꿈이 든 글은 «줄 바꿈» 서식이어야 Excel 이 두 줄로 보인다(없으면 줄이 붙어 보인다). 열 서식 뒤에 둔다.
+  const wrap = xfs.length;
+  xfs.push('<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>');
   // html-sink: xml attr — formatCode is attribute-escaped (xmlEscape covers the quote) and ids are generated
   const numFmts = formats.map(f => `<numFmt numFmtId="${f.id}" formatCode="${xmlEscape(f.code)}"/>`).join('');
   // html-sink: xml attr — the counts are generated
@@ -275,7 +280,7 @@ function buildStyles(columns: ColumnDefinition[]): StyleTable {
   <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
   <cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs>
 </styleSheet>`;
-  return { xml, byColumn };
+  return { xml, byColumn, wrap };
 }
 
 function buildWorksheet(data: DataRow[], columns: ColumnDefinition[], styles: StyleTable): string {
@@ -297,7 +302,8 @@ function buildWorksheet(data: DataRow[], columns: ColumnDefinition[], styles: St
       const ref = cellRef(ri + 1, ci);
       const value = exportCellValue(row, col);
 
-      if (value == null) return cell(ref, ' t="str"', '<v></v>');
+      // 값이 없으면 셀을 쓰지 않는다 — 빈 글자 셀은 Excel 에서 «비어 있지 않음»(ISBLANK 거짓 · COUNTA 가 셈)이다.
+      if (value == null || value === '') return '';
 
       const type = col.type ?? 'text';
 
@@ -323,8 +329,10 @@ function buildWorksheet(data: DataRow[], columns: ColumnDefinition[], styles: St
         return cell(ref, ' t="b"', `<v>${value ? 1 : 0}</v>`);
       }
 
-      // Default: string
-      return cell(ref, ' t="str"', `<v>${xmlEscape(String(value))}</v>`);
+      // Default: string — 줄바꿈이 있으면 줄 바꿈 서식으로.
+      const text = String(value);
+      // html-sink: xml attr — the style id is generated
+      return cell(ref, /[\r\n]/.test(text) ? ` t="str" s="${styles.wrap}"` : ' t="str"', `<v>${xmlEscape(text)}</v>`);
     });
     // html-sink: xml attr — the row number is generated from the loop index
     rows.push(`<row r="${ri + 2}">${cells.join('')}</row>`);
