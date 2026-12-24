@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- **The table works under a strict content security policy.** Rows, columns, the footer and the popups got their place from
+  `style` attributes, which `style-src 'self'` refuses — every row landed on the first one. They are set as properties now,
+  so the page needs no `'unsafe-inline'` for this element. A test that reads the `style` attribute of a cell still finds
+  the same declarations, in the form the browser writes them.
+
 ## [0.84.0] - 2026-12-23
 
 ### Changed

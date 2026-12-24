@@ -123,7 +123,7 @@ export class FillHandleController {
     return html`
       ${preview}
       <div class="ft-fill-handle"
-        style="inset-inline-start:${left}px;top:${top}px;"
+        .style=${`inset-inline-start:${left}px;top:${top}px;`}
         ${delegate('mousedown', (e: MouseEvent) => this.onMouseDown(e))}>
       </div>
     `;
@@ -204,7 +204,7 @@ export class FillHandleController {
     const top = this.ctx.headerHeight() + this.ctx.rowTop(range.startRow) - this.ctx.scrollTop();
     const width = (offsets[range.endCol] ?? 0) + this.ctx.colWidth(cols[range.endCol]) - (offsets[range.startCol] ?? 0);
     const height = this.ctx.rowTop(range.endRow) + this.ctx.rowHeight() - this.ctx.rowTop(range.startRow);
-    return html`<div class="ft-fill-preview" style="inset-inline-start:${left}px;top:${top}px;width:${width}px;height:${height}px;"></div>`;
+    return html`<div class="ft-fill-preview" .style=${`inset-inline-start:${left}px;top:${top}px;width:${width}px;height:${height}px;`}></div>`;
   }
 }
 

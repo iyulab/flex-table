@@ -92,7 +92,7 @@ export class CommentPopupController {
 
     return html`
       <div class="ft-comment-popup"
-        style="position: fixed; left: ${adjustedX}px; top: ${adjustedY}px; z-index: calc(var(--u-layer-floating, 1000) + 1);"
+        .style=${`position: fixed; left: ${adjustedX}px; top: ${adjustedY}px; z-index: calc(var(--u-layer-floating, 1000) + 1);`}
         ${delegate('mousedown', (e: MouseEvent) => e.stopPropagation())}>
         <textarea class="ft-comment-popup-textarea" aria-label=${t('addComment')}
           rows="4"

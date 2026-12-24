@@ -3143,7 +3143,7 @@ export class FlexTable extends LitElement {
         tabindex="-1"
         aria-colindex=${this._leadingCellCount + colIndex + 1}
         data-col-index=${colIndex}
-        style=${cellStyle}
+        .style=${cellStyle}
         aria-sort=${ariaSortValue ?? nothing}
         aria-description=${col.description ?? nothing}
         @contextmenu=${(e: MouseEvent) => this._onHeaderContextMenu(e, col)}
@@ -3269,7 +3269,7 @@ export class FlexTable extends LitElement {
     // Invisible until `_placeHint` has measured it — a first frame at the unplaced spot would flash.
     return html`
       <div class="ft-header-tooltip" aria-hidden="true"
-        style="position: fixed; left: ${hint.left}px; top: ${hint.bottom}px; visibility: hidden; z-index: var(--u-layer-floating, 1000);">${col.description}</div>
+        .style=${`position: fixed; left: ${hint.left}px; top: ${hint.bottom}px; visibility: hidden; z-index: var(--u-layer-floating, 1000);`}>${col.description}</div>
     `;
   }
 
@@ -3444,7 +3444,7 @@ export class FlexTable extends LitElement {
     // Which entries appear is `headerMenuPlan`'s rule (core/menu-plan.ts); this renders them.
     return html`
       <div class="ft-header-menu" role="menu" aria-label=${t('columnMenuRegion', { header: col.label })}
-        style="position: fixed; left: ${x}px; top: ${y}px; z-index: var(--u-layer-floating, 1000);"
+        .style=${`position: fixed; left: ${x}px; top: ${y}px; z-index: var(--u-layer-floating, 1000);`}
         ${delegate('mousedown', (e: MouseEvent) => e.stopPropagation())}
         @keydown=${(e: KeyboardEvent) => this._onHeaderMenuKeydown(e)}>
         ${plan.map(entry)}
@@ -3499,7 +3499,7 @@ export class FlexTable extends LitElement {
     // Opens at the pointer; `updated()` moves it back inside the viewport once its real size is known.
     return html`
       <div class="ft-body-context-menu" role="menu" aria-label=${t('cellActions')}
-        style="position: fixed; left: ${x}px; top: ${y}px; z-index: var(--u-layer-floating, 1000);"
+        .style=${`position: fixed; left: ${x}px; top: ${y}px; z-index: var(--u-layer-floating, 1000);`}
         ${delegate('mousedown', (e: MouseEvent) => e.stopPropagation())}
         @keydown=${(e: KeyboardEvent) => this._onMenuKeydown(e, '.ft-body-context-menu', close)}>
         ${plan.map(entry)}
@@ -3805,7 +3805,7 @@ export class FlexTable extends LitElement {
     const selectAllHeader = this.selectable
       ? html`<div class="ft-checkbox-header" role="columnheader" aria-colindex="1"
             aria-label=${this._rowSelection.mode === 'multi' ? nothing : t('selectRow')}
-            style="position: absolute; top: 0; inset-inline-start: ${sl + prefixLeft}px; width: ${this._checkboxColWidth}px; height: ${hdrH}px; z-index: 4;">
+            .style=${`position: absolute; top: 0; inset-inline-start: ${sl + prefixLeft}px; width: ${this._checkboxColWidth}px; height: ${hdrH}px; z-index: 4;`}>
           ${this._rowSelection.mode === 'multi' ? html`
             <!-- 칸 전체가 누르는 자리다(라벨) — 체크 상자는 16px 그대로. -->
             <label class="ft-checkbox-hit"><input type="checkbox" tabindex="-1" aria-label=${t('selectAllRows')}
@@ -3820,7 +3820,7 @@ export class FlexTable extends LitElement {
 
     const rowNumHeader = this.showRowNumbers
       ? html`<div class="ft-row-num-header" role="columnheader" aria-colindex=${this._leadingCellCount}
-            style="position: absolute; top: 0; inset-inline-start: ${sl + prefixLeft}px; width: 48px; height: ${hdrH}px; z-index: 4;">#</div>` : '';
+            .style=${`position: absolute; top: 0; inset-inline-start: ${sl + prefixLeft}px; width: 48px; height: ${hdrH}px; z-index: 4;`}>#</div>` : '';
 
     // --- Header cells (pinned outside range + visible range) ---
     const headerCells = [];
@@ -3834,7 +3834,7 @@ export class FlexTable extends LitElement {
     }
 
     const dropIndicator = this._columnGestures.dragIndicatorLeft != null
-      ? html`<div class="ft-drop-indicator" style="inset-inline-start: ${this._columnGestures.dragIndicatorLeft}px"></div>`
+      ? html`<div class="ft-drop-indicator" .style=${`inset-inline-start: ${this._columnGestures.dragIndicatorLeft}px`}></div>`
       : '';
 
     if (this.error || this.data.length === 0 || this._visibleRowCount === 0) {
@@ -3846,7 +3846,7 @@ export class FlexTable extends LitElement {
           : this._renderEmpty();
       return html`
         ${loadingOverlay}
-        <div class="ft-header" role="row" aria-rowindex="1" style="width: ${tw}px; height: ${hdrH}px;">
+        <div class="ft-header" role="row" aria-rowindex="1" .style=${`width: ${tw}px; height: ${hdrH}px;`}>
           ${selectAllHeader}${rowNumHeader}
           ${headerCells}
           ${dropIndicator}
@@ -3869,20 +3869,20 @@ export class FlexTable extends LitElement {
     const rowDropIndicator = this._rowReorder.indicatorY != null
       // `tw` (_totalRowWidth) already starts at _prefixWidth — adding it again drew the
       // indicator past the last column by the width of the checkbox/row-number gutter.
-      ? html`<div class="ft-row-drop-indicator" style="top:${this._rowReorder.indicatorY}px;width:${tw}px;"></div>`
+      ? html`<div class="ft-row-drop-indicator" .style=${`top:${this._rowReorder.indicatorY}px;width:${tw}px;`}></div>`
       : '';
 
     return html`
       ${importOverlay}
       ${loadingOverlay}
       ${this._find.render()}
-      <div class="ft-header" role="row" aria-rowindex="1" style="width: ${tw}px; height: ${hdrH}px;">
+      <div class="ft-header" role="row" aria-rowindex="1" .style=${`width: ${tw}px; height: ${hdrH}px;`}>
         ${selectAllHeader}${rowNumHeader}
         ${headerCells}
         ${dropIndicator}
       </div>
       ${this._renderFrozenRows(colStart, colEnd, pinnedIndices)}
-      <div class="ft-body" style="height: ${this.totalBodyHeight}px; width: ${tw}px;">
+      <div class="ft-body" .style=${`height: ${this.totalBodyHeight}px; width: ${tw}px;`}>
         ${rows}
         ${groupHeaders}
       </div>
@@ -3956,9 +3956,9 @@ export class FlexTable extends LitElement {
       out.push(html`
         <div class="ft-group-header ${top > own ? 'ft-group-header-stuck' : ''}" part="group-header" role="row"
           aria-rowindex=${this._groups[g].start + g + 2} data-group=${group.key}
-          style="top: ${top}px; height: ${h}px; width: ${tw}px;">
+          .style=${`top: ${top}px; height: ${h}px; width: ${tw}px;`}>
           <div class="ft-group-header-cell" role="rowheader" aria-colspan=${this._leadingCellCount + this.visibleColumns.length}
-            style="inset-inline-start: ${this._scrollLeft}px; width: ${width}px; height: ${h}px;">
+            .style=${`inset-inline-start: ${this._scrollLeft}px; width: ${width}px; height: ${h}px;`}>
             <span class="ft-group-label" part="group-label" title=${tip}><bdi>${label}</bdi></span>
             <span class="ft-group-count" part="group-count">${group.rows.length.toLocaleString(document.documentElement.lang || undefined)}</span>
             ${summary == null || summary === '' ? nothing : html`<span class="ft-group-summary" part="group-summary">${summary}</span>`}
@@ -3978,7 +3978,7 @@ export class FlexTable extends LitElement {
       frozenRows.push(this._renderRow(i, colStart, colEnd, pinnedIndices, i * this.rowHeight));
     }
     return html`
-      <div class="ft-frozen-rows" style="top: ${this.headerHeight}px; height: ${this.frozenRowsHeight}px; width: ${tw}px;">
+      <div class="ft-frozen-rows" .style=${`top: ${this.headerHeight}px; height: ${this.frozenRowsHeight}px; width: ${tw}px;`}>
         ${frozenRows}
       </div>
     `;
@@ -4037,13 +4037,13 @@ export class FlexTable extends LitElement {
     let prefixLeft = 0;
     const checkboxFooter = this.selectable
       ? html`<div class="ft-footer-cell ft-checkbox-cell" role="gridcell" aria-colindex="1"
-            style="position: absolute; top: 0; inset-inline-start: ${sl + prefixLeft}px; width: ${this._checkboxColWidth}px; height: ${rowH}px; z-index: 2;"></div>`
+            .style=${`position: absolute; top: 0; inset-inline-start: ${sl + prefixLeft}px; width: ${this._checkboxColWidth}px; height: ${rowH}px; z-index: 2;`}></div>`
       : '';
     if (this.selectable) prefixLeft += this._checkboxColWidth;
 
     const rowNumFooter = this.showRowNumbers
       ? html`<div class="ft-footer-cell ft-row-num" role="gridcell" aria-colindex=${this._leadingCellCount}
-            style="position: absolute; top: 0; inset-inline-start: ${sl + prefixLeft}px; width: 48px; height: ${rowH}px; z-index: 2;"></div>`
+            .style=${`position: absolute; top: 0; inset-inline-start: ${sl + prefixLeft}px; width: 48px; height: ${rowH}px; z-index: 2;`}></div>`
       : '';
 
     // Footer cells (pinned outside range + visible range)
@@ -4055,7 +4055,7 @@ export class FlexTable extends LitElement {
         ? `position: absolute; top: 0; inset-inline-start: ${this._getPinnedRightLeft(pi)}px; width: ${width}px; height: ${rowH}px; z-index: 2;`
         : `position: absolute; top: 0; inset-inline-start: ${sl + this._getPinnedLeft(pi)}px; width: ${width}px; height: ${rowH}px; z-index: 2;`;
       footerCells.push(html`
-        <div class="ft-footer-cell ft-pinned" role="gridcell" aria-colindex=${this._leadingCellCount + pi + 1} style=${pStyle}>
+        <div class="ft-footer-cell ft-pinned" role="gridcell" aria-colindex=${this._leadingCellCount + pi + 1} .style=${pStyle}>
           ${this._footerContent(col)}</div>
       `);
     }
@@ -4075,13 +4075,13 @@ export class FlexTable extends LitElement {
         cellStyle = `inset-inline-start: ${left}px; width: ${width}px; height: ${rowH}px;`;
       }
       footerCells.push(html`
-        <div class="ft-footer-cell ${isPinned ? 'ft-pinned' : ''}" role="gridcell" aria-colindex=${this._leadingCellCount + i + 1} style=${cellStyle}>
+        <div class="ft-footer-cell ${isPinned ? 'ft-pinned' : ''}" role="gridcell" aria-colindex=${this._leadingCellCount + i + 1} .style=${cellStyle}>
           ${this._footerContent(col)}</div>
       `);
     }
 
     return html`
-      <div class="ft-footer" role="row" aria-rowindex=${this._visibleRowCount + this._groups.length + 2} style="width: ${tw}px; height: ${rowH}px;">
+      <div class="ft-footer" role="row" aria-rowindex=${this._visibleRowCount + this._groups.length + 2} .style=${`width: ${tw}px; height: ${rowH}px;`}>
         ${checkboxFooter}${rowNumFooter}
         ${footerCells}
       </div>
@@ -4104,7 +4104,7 @@ export class FlexTable extends LitElement {
     let prefixLeft = 0;
     const checkboxCell = this.selectable ? html`
       <div class="ft-checkbox-cell" role="gridcell" aria-colindex="1"
-        style="position: absolute; top: 0; inset-inline-start: ${sl + prefixLeft}px; width: ${this._checkboxColWidth}px; height: ${rowH}px; z-index: 2;">
+        .style=${`position: absolute; top: 0; inset-inline-start: ${sl + prefixLeft}px; width: ${this._checkboxColWidth}px; height: ${rowH}px; z-index: 2;`}>
         <!-- 행 체크박스는 Tab 정지점이 아니다 — 그리드(호스트)가 하나의 정지점이고 행 선택은 Shift+Space 다.
              렌더된 행마다 정지점이면 표 하나를 지나는 데 Tab 이 행 수만큼 든다. -->
         <label class="ft-checkbox-hit"><input type="checkbox" tabindex="-1" aria-label=${t('selectRow')}
@@ -4119,7 +4119,7 @@ export class FlexTable extends LitElement {
     const isDraggingRow = this._rowReorder.isDragging(index);
     const rowNumCell = this.showRowNumbers ? html`
       <div class="ft-row-num ${isDraggingRow ? 'ft-col-dragging' : ''}" role="rowheader" aria-colindex=${this._leadingCellCount}
-        style="position: absolute; top: 0; inset-inline-start: ${sl + prefixLeft}px; width: 48px; height: ${rowH}px; z-index: 2; cursor: ${this.editable && !this.groupBy ? 'grab' : 'pointer'};"
+        .style=${`position: absolute; top: 0; inset-inline-start: ${sl + prefixLeft}px; width: 48px; height: ${rowH}px; z-index: 2; cursor: ${this.editable && !this.groupBy ? 'grab' : 'pointer'};`}
         ${delegate('mousedown', (e: MouseEvent) => { if (!this.groupBy) this._rowReorder.onNumMouseDown(e, index); })}
         ${delegate('click', () => this._cursor.rowNumberClick(index, this.visibleColumns.length - 1))}>${dataIndex + 1}</div>
     ` : '';
@@ -4135,7 +4135,7 @@ export class FlexTable extends LitElement {
 
     return html`
       <div class="ft-row ${parity} ${isRowSelected ? 'ft-row-selected' : ''} ${this.cursor === 'row' && this._activeCell?.row === index ? 'ft-row-current' : ''}" role="row" aria-rowindex=${index + 2 + (this._groups.length ? this._geo.groupsThrough(index) : 0)} data-row=${index}
-        style="top: ${top}px; height: ${rowH}px; width: ${tw}px;">
+        .style=${`top: ${top}px; height: ${rowH}px; width: ${tw}px;`}>
         ${checkboxCell}${rowNumCell}
         ${cells}
       </div>
@@ -4235,7 +4235,7 @@ export class FlexTable extends LitElement {
           data-col-index=${colIndex}
           aria-selected="true"
           aria-readonly=${readonly ? 'true' : nothing}
-          style=${cellStyle}>
+          .style=${cellStyle}>
           ${this._renderEditor(row, col)}
         </div>
       `;
@@ -4278,7 +4278,7 @@ export class FlexTable extends LitElement {
         aria-readonly=${readonly ? 'true' : nothing}
         aria-invalid=${validationError ? 'true' : nothing}
         title=${validationError ?? nothing}
-        style=${cellStyle}
+        .style=${cellStyle}
         ${delegate('mousedown', (e: MouseEvent) => this._cursor.mouseDown(e, rowIndex, colIndex))}
         @mouseenter=${() => this._cursor.mouseEnter(rowIndex, colIndex)}
         ${delegate<MouseEvent>('click', (e, cell) => this._cursor.click(e, rowIndex, colIndex, cell))}
