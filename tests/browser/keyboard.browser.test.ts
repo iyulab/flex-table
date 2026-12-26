@@ -3,6 +3,7 @@ import { userEvent } from 'vitest/browser';
 import '../../src/index.js';
 import type { FlexTable } from '../../src/flex-table.js';
 import { MOD } from './modifier';
+import { pressTab } from './tab';
 
 /**
  * flex-table keyboard contract — the README's «Keyboard Shortcuts» table, key by key.
@@ -249,24 +250,24 @@ describe('flex-table keyboard — the grid is one Tab stop and never keeps the f
   it('Tab into the grid lands on the first cell, walks the cells, and leaves after the last', async () => {
     await small();
     before.focus();
-    await press('{Tab}');
+    await pressTab();
     expect(document.activeElement).toBe(table);
     expect(active(), 'the first cell is active on arrival — Tab is not spent entering').toEqual([0, 0]);
-    await press('{Tab}{Tab}{Tab}');
+    for (let i = 0; i < 3; i++) await pressTab();
     expect(active()).toEqual([1, 1]);
-    await press('{Tab}');
+    await pressTab();
     expect(document.activeElement, 'past the last cell Tab leaves the grid').toBe(after);
   });
 
   it('Shift+Tab before the first cell leaves the grid backwards', async () => {
     await small();
     after.focus();
-    await press('{Shift>}{Tab}{/Shift}');
+    await pressTab({ shift: true });
     expect(document.activeElement).toBe(table);
     await at(0, 1);
-    await press('{Shift>}{Tab}{/Shift}');
+    await pressTab({ shift: true });
     expect(active()).toEqual([0, 0]);
-    await press('{Shift>}{Tab}{/Shift}');
+    await pressTab({ shift: true });
     expect(document.activeElement).toBe(before);
   });
 
