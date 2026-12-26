@@ -156,11 +156,13 @@ Enter/Escape and blur-to-commit behavior.
 | `importFromFile(file)` | `Promise<ImportReport \| null>`; `.xlsx`, `.csv` (comma or semicolon), `.tsv`; headers match `label` or `importAliases`; fires `data-import` with the same report — `{ count, unmatchedHeaders, missingColumns, coercionFailures }`; a cell that is not its column's type keeps its text and is reported (an unread boolean is not `false`) |
 | `exportToString(format, { selectionOnly? } \| { rows })` | `string \| Uint8Array`; format `'csv' \| 'tsv' \| 'json' \| 'xlsx'` (xlsx returns uncompressed bytes — synchronous). `rows`: export these rows with the visible columns |
 | `exportToBlob(format, options?)` | `Promise<Blob>` typed with the format's MIME; xlsx is DEFLATE-compressed |
-| `exportToFile(format, filename?, options?)` | `Promise<void>` — triggers a download (xlsx compressed); CSV/TSV start with a UTF-8 BOM unless `{ bom: false }` |
+| `exportToFile(format, filename?, options?)` | `Promise<void>` — triggers a download (xlsx compressed); CSV/TSV start with a UTF-8 BOM unless `{ bom: false }`, and a text a spreadsheet would run (`=…`, `@…`, `+`/`-` before a non-number) gets an apostrophe unless `{ escapeFormulas: false }`; `importFromFile` takes it off |
 
 A server-paged table holds one page. Export the list's whole result with
 `table.exportToFile('xlsx', 'x.xlsx', { rows: await source.fetchAll() })` — never the table's own rows there.
-Table-less: `exportDataBlob(rows, columns, format, { bom? })` + `downloadBlob(blob, name)` from the root entry.
+Table-less: `exportDataBlob(rows, columns, format, { bom?, escapeFormulas? })` + `downloadBlob(blob, name)` from
+`@iyulab/flex-table/export` (registers no element). Both options are off there and in `exportToString`/`exportToBlob`: turn
+them on for a CSV a person opens.
 
 A column's `exportValue(value, row)` is what export writes for it (default: the raw value — `format`/`render` do not
 apply). In XLSX a `date`/`datetime` column's ISO strings become date cells, at the wall-clock time the table shows;

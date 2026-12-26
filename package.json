@@ -23,6 +23,10 @@
     "./array": {
       "types": "./dist/array/index.d.ts",
       "import": "./dist/array/index.js"
+    },
+    "./export": {
+      "types": "./dist/export/index.d.ts",
+      "import": "./dist/export/index.js"
     }
   },
   "sideEffects": [

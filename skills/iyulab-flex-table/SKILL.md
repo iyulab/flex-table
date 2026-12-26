@@ -29,6 +29,7 @@ npm install @lit/react react
 | `@iyulab/flex-table/react` | `FlexTableReact`, `useODataSource`, `useArraySource` |
 | `@iyulab/flex-table/odata` | No React: `createODataSource` (the source `useODataSource` adapts), `ODataSourceController` (Lit), `buildODataQuery`, `buildSearchExpression`, `parseOrderBy` |
 | `@iyulab/flex-table/array` | No React: `createArraySource` (same members as `createODataSource`, plus `update(rows)`), `ArraySourceController` (Lit), `computeArrayView` |
+| `@iyulab/flex-table/export` | No table, no element: `exportData`, `exportDataBlob`, `downloadBlob` |
 
 ## Quick start
 

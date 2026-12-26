@@ -1,6 +1,7 @@
 import type { ColumnDefinition, DataRow } from '../models/types.js';
 import { buildXlsx, buildXlsxDeflated } from './xlsx-writer.js';
 import { exportCellValue, exportDate, exportDateText } from './values.js';
+import { escapeFormula } from './formula-text.js';
 
 export type ExportFormat = 'csv' | 'tsv' | 'json' | 'xlsx';
 
@@ -12,6 +13,13 @@ export interface ExportOptions {
    * Leave it off for files another program loads. Default: `false`.
    */
   bom?: boolean;
+  /**
+   * CSV/TSV only — put an apostrophe before a text or header that a spreadsheet would run as a formula (one that opens
+   * with `=`, `+`, `-`, `@`, a tab or a carriage return and is not a number). For a file with text other people wrote that
+   * a person opens in a spreadsheet; `importFromFile` takes the apostrophe off again. XLSX and JSON need no such mark —
+   * a text cell is a text there. Leave it off for files another program loads. Default: `false`.
+   */
+  escapeFormulas?: boolean;
 }
 
 const BOM = '\uFEFF';
@@ -29,9 +37,9 @@ export function exportData(
   const bom = options.bom ? BOM : '';
   switch (format) {
     case 'csv':
-      return bom + exportDelimited(data, columns, ',');
+      return bom + exportDelimited(data, columns, ',', options.escapeFormulas);
     case 'tsv':
-      return bom + exportDelimited(data, columns, '\t');
+      return bom + exportDelimited(data, columns, '\t', options.escapeFormulas);
     case 'json':
       return exportJson(data, columns);
     case 'xlsx':
@@ -64,13 +72,17 @@ function formatValueForExport(value: unknown, col: ColumnDefinition): string {
 function exportDelimited(
   data: DataRow[],
   columns: ColumnDefinition[],
-  delimiter: string
+  delimiter: string,
+  escapeFormulas = false,
 ): string {
-  const header = columns.map(col => escapeDelimited(col.label, delimiter)).join(delimiter);
+  const asText = escapeFormulas ? escapeFormula : (text: string) => text;
+  const header = columns.map(col => escapeDelimited(asText(col.label), delimiter)).join(delimiter);
   const rows = data.map(row =>
     columns.map(col => {
-      const formatted = formatValueForExport(exportCellValue(row, col), col);
-      return escapeDelimited(formatted, delimiter);
+      const value = exportCellValue(row, col);
+      const formatted = formatValueForExport(value, col);
+      // 숫자 · 날짜는 값이라 그대로 — 글만 수식으로 읽힐 수 있다.
+      return escapeDelimited(typeof value === 'number' ? formatted : asText(formatted), delimiter);
     }).join(delimiter)
   );
   return [header, ...rows].join('\n');

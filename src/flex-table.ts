@@ -69,6 +69,12 @@ export type TableExportOptions = (
    * Default: `true` for `exportToFile` (a file a person opens), `false` for `exportToString`/`exportToBlob`.
    */
   bom?: boolean;
+  /**
+   * CSV/TSV — put an apostrophe before a text a spreadsheet would run as a formula (`=…`, `@…`, `+` or `-` not followed by
+   * a number). `importFromFile` takes it off again. Default: `true` for `exportToFile`, `false` for
+   * `exportToString`/`exportToBlob`.
+   */
+  escapeFormulas?: boolean;
 };
 
 /** One keyboard (Alt+Arrow) or column-menu (Wider / Narrower) resize step, in px. */
@@ -1345,7 +1351,7 @@ export class FlexTable extends LitElement {
     options?: TableExportOptions
   ): string | Uint8Array<ArrayBuffer> {
     const slice = this._exportSlice(options);
-    return slice ? exportData(slice.rows, slice.cols, format, { bom: options?.bom }) : '';
+    return slice ? exportData(slice.rows, slice.cols, format, { bom: options?.bom, escapeFormulas: options?.escapeFormulas }) : '';
   }
 
   /**
@@ -1354,7 +1360,7 @@ export class FlexTable extends LitElement {
    */
   async exportToBlob(format: ExportFormat, options?: TableExportOptions): Promise<Blob> {
     const slice = this._exportSlice(options) ?? { rows: [], cols: [] };
-    return exportDataBlob(slice.rows, slice.cols, format, { bom: options?.bom });
+    return exportDataBlob(slice.rows, slice.cols, format, { bom: options?.bom, escapeFormulas: options?.escapeFormulas });
   }
 
   /**
@@ -1364,7 +1370,10 @@ export class FlexTable extends LitElement {
    */
   async exportToFile(format: ExportFormat, filename?: string, options?: TableExportOptions): Promise<void> {
     // 내려받는 파일은 사람이 스프레드시트로 연다 — CSV/TSV 는 BOM 을 기본으로 붙인다(없으면 Excel 이 시스템 코드 페이지로 읽는다).
-    const blob = await this.exportToBlob(format, { ...options, bom: options?.bom ?? true } as TableExportOptions);
+    // 같은 까닭으로 남이 적은 글이 여는 사람의 컴퓨터에서 수식으로 돌지 않게 막는다.
+    const blob = await this.exportToBlob(format, {
+      ...options, bom: options?.bom ?? true, escapeFormulas: options?.escapeFormulas ?? true,
+    } as TableExportOptions);
     downloadBlob(blob, filename ?? `export${getExportExtension(format)}`);
   }
 

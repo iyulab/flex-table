@@ -453,7 +453,7 @@ Default is `false`, matching `clear-undo-on-data-change`.
 |--------|---------|-------------|
 | `exportToString(format, options?)` | `string \| Uint8Array` | Export to `'csv'` / `'tsv'` / `'json'` (a string) or `'xlsx'` (bytes, uncompressed). Pass `{ selectionOnly: true }` for selection range, or `{ rows }` to export rows the table does not hold (see below) |
 | `exportToBlob(format, options?)` | `Promise<Blob>` | The same export as a `Blob` of the format's MIME type — `'xlsx'` is DEFLATE-compressed |
-| `exportToFile(format, filename?, options?)` | `Promise<void>` | Export and trigger browser file download (`'xlsx'` compressed). CSV/TSV start with a UTF-8 BOM by default — pass `{ bom: false }` for a file another program loads |
+| `exportToFile(format, filename?, options?)` | `Promise<void>` | Export and trigger browser file download (`'xlsx'` compressed). CSV/TSV start with a UTF-8 BOM and mark texts that read as a formula — pass `{ bom: false, escapeFormulas: false }` for a file another program loads |
 
 What goes into the file:
 
@@ -471,6 +471,11 @@ What goes into the file:
   `yyyy-mm-dd hh:mm:ss`. A function `format` has no spreadsheet equivalent — use `exportValue` for text.
 - **BOM**: `{ bom: true }` starts CSV/TSV with a UTF-8 byte order mark so Excel on a non-UTF-8 system code page reads
   non-ASCII text correctly — the default for `exportToFile`, off for `exportToString`/`exportToBlob`.
+- **Formulas**: a spreadsheet runs a CSV cell that opens with `=`, `+`, `-` or `@`, so a text someone typed into your app
+  can run on the computer of whoever opens the file. `{ escapeFormulas: true }` puts an apostrophe before such a text or
+  header in CSV/TSV (numbers such as `-5` and `+82` stay) — the default for `exportToFile`, off for
+  `exportToString`/`exportToBlob`. `importFromFile` takes the apostrophe off again. In XLSX a text is a text cell and never
+  runs, with no mark to see: prefer it for a file people open. Copying cells to the clipboard adds no mark.
 
 The table exports the rows it holds — the filtered rows in sort order, or the selection. **A server-paged table
 (`data-mode="server"`) holds one page**, so its export is one page. To export what the list shows — the whole result
@@ -489,8 +494,9 @@ try {
 }
 ```
 
-Without a table, `exportDataBlob(rows, columns, format)` and `downloadBlob(blob, filename)` (root entry) do the same
-— `exportData` stays synchronous and writes XLSX uncompressed.
+Without a table, `exportDataBlob(rows, columns, format, { bom, escapeFormulas })` and `downloadBlob(blob, filename)` do the
+same — `exportData` stays synchronous and writes XLSX uncompressed. Import them from `@iyulab/flex-table/export`, which
+registers no element (the root entry has them too).
 
 ### Import
 

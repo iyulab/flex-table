@@ -1321,6 +1321,16 @@ describe('FlexTable', () => {
       expect(await head(downloaded!)).toEqual(BOM);
       await el.exportToFile('csv', 'x.csv', { bom: false });
       expect(await head(downloaded!)).not.toEqual(BOM);
+
+      // The same rule for a text a spreadsheet would run: marked in the file a person opens, and off again on import.
+      el.data = [{ name: '=1+1' }];
+      await el.exportToFile('csv', 'x.csv');
+      expect(await downloaded!.text()).toBe("이름\n'=1+1");
+      await el.importFromFile(new File([downloaded!], 'x.csv'));
+      expect(el.data).toEqual([{ name: '=1+1' }]);
+      expect(el.exportToString('csv')).toBe('이름\n=1+1');
+      await el.exportToFile('csv', 'x.csv', { escapeFormulas: false });
+      expect(await downloaded!.text()).toBe('이름\n=1+1');
     } finally {
       urlApi.createObjectURL = saved.create;
       urlApi.revokeObjectURL = saved.revoke;

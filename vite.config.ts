@@ -14,6 +14,7 @@ export default defineConfig({
         'react': resolve(__dirname, 'src/react.ts'),
         'odata/index': resolve(__dirname, 'src/odata/index.ts'),
         'array/index': resolve(__dirname, 'src/array/index.ts'),
+        'export/index': resolve(__dirname, 'src/export/index.ts'),
       },
       formats: ['es'],
     },

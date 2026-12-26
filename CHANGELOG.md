@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`escapeFormulas` for CSV and TSV.** A spreadsheet runs a cell that opens with `=`, `+`, `-` or `@`; with this option such a
+  text or header gets an apostrophe before it. Numbers stay as they are.
+- **`@iyulab/flex-table/export`**: `exportData`, `exportDataBlob` and `downloadBlob` without the table, registering no
+  element.
+
+### Changed
+
+- **`exportToFile` marks formula-like texts in CSV and TSV by default**, and `importFromFile` takes the mark off, so a file
+  exported and imported again gives the same texts. Pass `{ escapeFormulas: false }` for a file another program loads.
+  `exportToString`, `exportToBlob` and `exportData` write the text as it is, as before.
+
 ### Fixed
 
 - **The table works under a strict content security policy.** Rows, columns, the footer and the popups got their place from

@@ -1,5 +1,6 @@
 import { decodeDelimited } from '@iyulab/components/utilities/tsv';
 import type { ImportedSheet } from './xlsx-reader.js';
+import { unescapeFormula } from './formula-text.js';
 
 const CANDIDATES = [',', ';', '\t'] as const;
 
@@ -23,10 +24,11 @@ export function detectDelimiter(text: string): string {
 
 /**
  * A CSV or TSV file as a header row and data rows. The byte-order mark a spreadsheet-bound export starts with
- * (`exportToFile` writes one) is not part of the first header.
+ * (`exportToFile` writes one) is not part of the first header, and the apostrophe such an export puts before a text that
+ * reads as a formula is not part of the text.
  */
 export function readDelimited(text: string, kind: 'csv' | 'tsv'): ImportedSheet {
   const body = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
-  const rows = decodeDelimited(body, kind === 'tsv' ? '\t' : detectDelimiter(body));
+  const rows = decodeDelimited(body, kind === 'tsv' ? '\t' : detectDelimiter(body)).map(row => row.map(unescapeFormula));
   return { headers: rows[0] ?? [], rows: rows.slice(1) };
 }
