@@ -150,6 +150,8 @@ describe('cursor="row"', () => {
     expect(table.moveCursorTo('r45')).toBe(true);
     await settle(table);
     expect(seen).toEqual(['r45']);
+    // the row is drawn on the scroll event, which a busy machine may deliver late
+    await expect.poll(() => row(45)).not.toBeNull();
     const box = row(45).getBoundingClientRect();
     const host = table.getBoundingClientRect();
     expect(box.top).toBeGreaterThanOrEqual(host.top);
