@@ -248,6 +248,14 @@ export class FlexTable extends LitElement {
   enterMove: 'down' | 'next' | 'none' = 'down';
 
   /**
+   * One plain click on a cell that takes edits opens its editor (a boolean cell flips), where it takes a double click
+   * otherwise — for a form-like list whose cells are there to be corrected. Such a click does not send `row-activate`;
+   * a click with Shift, Ctrl or ⌘ still selects, dragging still marks a range, and cells that take no edits behave as before.
+   */
+  @property({ type: Boolean, attribute: 'click-to-edit' })
+  clickToEdit: boolean = false;
+
+  /**
    * How rows are drawn. `auto` (the default) draws the grid, and a list of cards where a grid does not suit: on a screen
    * narrower than `cardBreakpoint` (a phone), or in a place narrower than that where the columns do not fit. A grid that
    * fits a narrow place stays a grid on a wide screen. `table` and `cards` choose one and say the app has decided;
@@ -2338,10 +2346,11 @@ export class FlexTable extends LitElement {
     const col = cols[this._activeCell.col];
     if (!col || !this._isCellEditable(col, this._activeRow())) return;
 
-    // Boolean: toggle immediately, don't enter edit mode
+    // Boolean: flips at once and draws no editor — the edit still has to be open for `_applyEdit` to write it.
     if (col.type === 'boolean') {
       const row = this.data[this._toDataIndex(this._activeCell.row)];
       const currentValue = getCellValue(row, col.key);
+      this._editing.start(this._activeCell, currentValue, row);
       this._applyEdit(!currentValue);
       return;
     }
@@ -3729,6 +3738,12 @@ export class FlexTable extends LitElement {
     setActiveCell: (position) => { this._activeCell = position; },
     commitEdit: () => { this._commitEdit(); },
     startEdit: () => { this._startEdit(); },
+    editsOnClick: (onControl) => {
+      if (!this.clickToEdit || !this._activeCell) return false;
+      const col = this.visibleColumns[this._activeCell.col];
+      if (!col || (onControl && (col.type !== 'boolean' || col.render))) return false;
+      return this._isCellEditable(col, this._activeRow());
+    },
     activateRow: (colIndex) => { this._fireRowActivate(this.visibleColumns[colIndex], 'click'); },
     consumeRowDrag: () => {
       const was = this._wasRowDrag;

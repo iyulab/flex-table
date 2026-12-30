@@ -14,6 +14,11 @@ export interface CursorContext {
   /** Closes an open cell editor, keeping its value (a no-op when none is open). */
   commitEdit(): void;
   startEdit(): void;
+  /**
+   * Whether a plain click on the active cell edits it (`click-to-edit`, and the cell takes edits). `onControl`: the click
+   * landed on a control drawn in the cell — it is that control's, unless it is the table's own checkbox.
+   */
+  editsOnClick?(onControl: boolean): boolean;
   /** `row-activate` for the active cell, as the pointer's half (a plain click opens the row). */
   activateRow(colIndex: number): void;
   /** Whether a real row-drag reorder just ended — consumed once, so the click that follows it is not taken for a select. */
@@ -97,9 +102,11 @@ export class CursorController {
     this.ctx.invalidate();
     // A plain click opens the row — the pointer half of `row-activate` (Enter is the keyboard half).
     // A click that extends a selection, or presses a control the cell renders, is that act's, not this one.
-    if (!extendsSelection && !isFromControl(e, cell)) {
-      this.ctx.activateRow(colIndex);
-    }
+    // With `click-to-edit`, a plain click on a cell that takes edits edits it instead.
+    if (extendsSelection) return;
+    const onControl = isFromControl(e, cell);
+    if (this.ctx.editsOnClick?.(onControl)) this.ctx.startEdit();
+    else if (!onControl) this.ctx.activateRow(colIndex);
   }
 
   mouseDown(e: MouseEvent, rowIndex: number, colIndex: number): void {
@@ -154,6 +161,8 @@ export class CursorController {
   }
 
   doubleClick(rowIndex: number, colIndex: number): void {
+    // Its first click has already edited the cell — a second start would toggle a checkbox back.
+    if (this.ctx.editsOnClick?.(false)) return;
     this.ctx.commitEdit();
     this.ctx.selection.setActive(rowIndex, colIndex);
     this.syncFromSelection();

@@ -9,9 +9,13 @@
   second makes the rows and the import report `importFromFile` makes.
 - **A file that cannot be read says why.** `SheetFileError.problem` is `encrypted`, `old-format`, `unsupported` or `damaged`.
   `importFromFile` throws it too, where it threw a plain `Error` before.
+- **`click-to-edit`** — one click on a cell that takes edits opens its editor, for a list whose cells are there to be
+  corrected. Such a click does not send `row-activate`. Off by default: a double click edits, as before.
 
 ### Fixed
 
+- **A `boolean` cell can be edited again.** Double click, Enter, F2 and Space on it did nothing; they flip the value, as documented,
+  with `cell-edit-commit` and undo.
 - **A CSV that is not UTF-8 reads as text, not as broken characters.** Spreadsheet programs write a plain CSV in the encoding of
   the system's language. Such a file is now read in the encoding of the browser's language, or in
   `importFromFile(file, { encoding })`. UTF-16 is read by its byte-order mark.
