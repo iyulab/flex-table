@@ -116,6 +116,18 @@ describe('치수·위계 축', () => {
       expect(tall.rowHeight).toBe(48);
     });
 
+    it('머리행 높이를 따로 준다 — 비우면 다시 행 높이 + 8', async () => {
+      const e = await mount('44px');
+      const drawn = () => (e.shadowRoot!.querySelector('.ft-header-cell') as HTMLElement).style.height;
+      expect([e.headerHeight, drawn()]).toEqual([52, '52px']);
+      e.setAttribute('header-height', '34');
+      await e.updateComplete;
+      expect([e.headerHeight, drawn(), e.rowHeight]).toEqual([34, '34px', 44]);
+      e.removeAttribute('header-height');
+      await e.updateComplete;
+      expect(drawn()).toBe('52px');
+    });
+
     it('★명시 지정이 CSS 토큰을 이긴다 (기존 소비자가 깨지지 않는다)', async () => {
       const e = await mount('24px');
       e.rowHeight = 40;

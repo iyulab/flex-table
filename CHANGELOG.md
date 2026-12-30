@@ -12,6 +12,8 @@
 - **`click-to-edit`** — one click on a cell that takes edits opens its editor, for a list whose cells are there to be
   corrected. Such a click does not send `row-activate`. Off by default: a double click edits, as before.
 
+- **`header-height`** — the height of the header row, for a list with tall rows and a low header. Not set, it stays 8px above the row height.
+
 ### Fixed
 
 - **A `boolean` cell can be edited again.** Double click, Enter, F2 and Space on it did nothing; they flip the value, as documented,

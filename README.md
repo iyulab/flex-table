@@ -113,6 +113,7 @@ edge, negative toward the end in a right-to-left page).
 | `columns` | — | `ColumnDefinition[]` | `[]` | Column definitions |
 | `data` | — | `DataRow[]` | `[]` | Data rows (`Record<string, unknown>[]`) |
 | `rowHeight` | `row-height` | `number` | `32` | Row height in pixels. Falls back to the `--ft-row-height` token when not set — see [Density](#density-and-header-hierarchy) |
+| `headerHeight` | `header-height` | `number` | row height + 8 | Height of the header row in pixels. Set it where the rows are tall and the header should not be |
 | `showRowNumbers` | `show-row-numbers` | `boolean` | `false` | Show row number column |
 | `theme` | `theme` | `'light' \| 'dark'` | auto | Force theme; auto-detects `prefers-color-scheme` |
 | `editable` | `editable` | `boolean` | `true` | Global read-only mode when `false` — the built-in cell menu then has no «Insert row» or «Delete row». Defaults to `true` — a purely read-only grid should set this explicitly rather than relying on per-column `editable: false` alone, since it's also what makes Enter fire `row-activate` (see [Events](#events)) instead of entering edit mode |

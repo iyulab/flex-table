@@ -215,6 +215,18 @@ export class FlexTable extends LitElement {
     this.requestUpdate('rowHeight', old);
   }
 
+  /** 머리행의 높이(px). 비우면 행 높이 + 8 — 행이 높은 목록에서 머리를 낮게 둘 때 준다. 호스트 하한(`--u-target-size`) 아래로는 내려가지 않는다. */
+  @property({ type: Number, attribute: 'header-height' })
+  get headerHeight(): number {
+    return Math.max(this._headerHeightExplicit ?? this.rowHeight + 8, this._targetFloor);
+  }
+  set headerHeight(value: number | undefined | null) {
+    const old = this.headerHeight;
+    this._headerHeightExplicit = value !== null && value !== undefined && value > 0 ? value : undefined;
+    this.requestUpdate('headerHeight', old);
+  }
+  private _headerHeightExplicit?: number;
+
   /** 프로퍼티·속성으로 **명시 지정된** 값. 지정 전에는 undefined 라 CSS 가 이긴다. */
   private _rowHeightExplicit?: number;
   /** `--ft-row-height` 판독 결과. 판독 전·판독 실패 시 기본값. */
@@ -1630,10 +1642,6 @@ export class FlexTable extends LitElement {
       if (this._autoWidths.size > 0) this._measureAutoColumns(true);
     }, () => {});
   };
-
-  private get headerHeight(): number {
-    return this.rowHeight + 8;
-  }
 
   /** Number of rows visible after filter + sort. */
   private get _visibleRowCount(): number {
