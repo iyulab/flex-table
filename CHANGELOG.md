@@ -1,5 +1,21 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **`readSheetFile(file)` and `sheetToRows(sheet, columns)`**, also in `@iyulab/flex-table/export`. The first reads an `.xlsx`,
+  `.csv` or `.tsv` as headers and texts and matches nothing, so a page can let a person say which column is which; the
+  second makes the rows and the import report `importFromFile` makes.
+- **A file that cannot be read says why.** `SheetFileError.problem` is `encrypted`, `old-format`, `unsupported` or `damaged`.
+  `importFromFile` throws it too, where it threw a plain `Error` before.
+
+### Fixed
+
+- **A CSV that is not UTF-8 reads as text, not as broken characters.** Spreadsheet programs write a plain CSV in the encoding of
+  the system's language. Such a file is now read in the encoding of the browser's language, or in
+  `importFromFile(file, { encoding })`. UTF-16 is read by its byte-order mark.
+
 ## [0.85.0] - 2026-12-30
 
 ### Added

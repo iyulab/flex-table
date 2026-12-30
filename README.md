@@ -506,6 +506,10 @@ of its `importAliases` — it matches, exactly first, then ignoring case and sur
 column's type, the same way pasting reads it. A CSV may be separated by commas or semicolons; the byte-order mark an
 export starts with is not part of the first header, so an exported file reads back as it was.
 
+A CSV that is not UTF-8 — what a spreadsheet program writes as plain «CSV» — is read in the encoding of the browser's
+language; pass `{ encoding: 'euc-kr' }` for another one. A file that cannot be read throws a `SheetFileError` whose
+`problem` is `'encrypted'` (a password), `'old-format'` (`.xls`), `'unsupported'` or `'damaged'`.
+
 Nothing is dropped silently. The returned report — the same object `data-import` carries — says what did not come in:
 
 ```ts
@@ -522,6 +526,17 @@ stays text and is reported, rather than becoming `false`.
 
 ```ts
 { key: 'code', label: '관리번호', importAliases: ['관리 번호', 'Asset no.'] } // a template a person made
+```
+
+To let a person say which column is which before anything comes in, read the file by itself. Neither function registers an
+element or touches a table:
+
+```ts
+import { readSheetFile, sheetToRows } from '@iyulab/flex-table/export';
+
+const sheet = await readSheetFile(file); // { headers: ['Doc no.', 'Dept'], rows: [['A-1', 'Legal'], …] } — texts as they are
+// …the person picks a column for each header; put the picked column's label in its place ('' leaves the header out)
+const { rows, report } = sheetToRows({ ...sheet, headers: picked }, columns);
 ```
 
 ## Events

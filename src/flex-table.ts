@@ -19,9 +19,8 @@ import { editableDate, editableDateTime, editableNumber, parseValueForColumn } f
 import '@iyulab/components/date-picker';
 import { exportData, exportDataBlob, downloadBlob, getExportExtension } from './export/export.js';
 import type { ExportFormat } from './export/export.js';
-import { readXlsx } from './export/xlsx-reader.js';
+import { readSheetFile, type ReadSheetOptions } from './export/read-file.js';
 import type { ImportedSheet } from './export/xlsx-reader.js';
-import { readDelimited } from './export/delimited-reader.js';
 import { getCellValue, setCellValue } from './core/cell-value.js';
 import { computeAggregate } from './core/aggregate.js';
 import { groupView, RowGeometry, type GroupedView } from './core/row-groups.js';
@@ -1474,21 +1473,19 @@ export class FlexTable extends LitElement {
    * `importAliases`, and each cell is read as its column's type. Replaces `data` (undoable) and fires `data-import`.
    * Returns the report of what came in and what did not (headers no column matched, columns the file lacks, cells
    * that are not their column's type — those keep their text); `null` for a file type it does not read.
-   * A CSV may be separated by commas or semicolons; a leading byte-order mark is not part of the first header.
+   * A CSV may be separated by commas or semicolons; a leading byte-order mark is not part of the first header. One that is
+   * not UTF-8 is read in `options.encoding`, by default the encoding of the browser's language.
+   *
+   * @throws {SheetFileError} when the file cannot be read (a password, an old `.xls`, damage) — `problem` says which.
    */
-  async importFromFile(file: File): Promise<ImportReport | null> {
+  async importFromFile(file: File, options?: ReadSheetOptions): Promise<ImportReport | null> {
     const name = file.name.toLowerCase();
-    let sheet: ImportedSheet;
-    if (name.endsWith('.xlsx')) {
-      sheet = await readXlsx(await file.arrayBuffer());
-    } else if (name.endsWith('.csv') || name.endsWith('.tsv')) {
-      sheet = readDelimited(await file.text(), name.endsWith('.tsv') ? 'tsv' : 'csv');
-    } else {
+    if (!/\.(xlsx|csv|tsv)$/.test(name)) {
       // eslint-disable-next-line no-console -- a developer diagnostic: the caller passed a file type this reader does not take
       console.warn(`[@iyulab/flex-table] importFromFile: unsupported file type "${file.name}" — use .csv, .tsv, .json or .xlsx.`);
       return null;
     }
-    return this._applyImportedSheet(sheet);
+    return this._applyImportedSheet(await readSheetFile(file, options));
   }
 
   private _applyImportedSheet(sheet: ImportedSheet): ImportReport {

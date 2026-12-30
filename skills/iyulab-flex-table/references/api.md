@@ -153,10 +153,14 @@ Enter/Escape and blur-to-commit behavior.
 | `undo()` / `redo()` / `clearUndoHistory()` | |
 | `setComment(dataIndex, colKey, text)` | `null` or `''` removes; undoable |
 | `getComment(dataIndex, colKey)` / `clearComments()` | |
-| `importFromFile(file)` | `Promise<ImportReport \| null>`; `.xlsx`, `.csv` (comma or semicolon), `.tsv`; headers match `label` or `importAliases`; fires `data-import` with the same report — `{ count, unmatchedHeaders, missingColumns, coercionFailures }`; a cell that is not its column's type keeps its text and is reported (an unread boolean is not `false`) |
+| `importFromFile(file, { encoding? })` | `Promise<ImportReport \| null>`; throws `SheetFileError` (`problem`: `encrypted`, `old-format`, `unsupported`, `damaged`); a CSV that is not UTF-8 is read in the browser language's encoding or `encoding`; `.xlsx`, `.csv` (comma or semicolon), `.tsv`; headers match `label` or `importAliases`; fires `data-import` with the same report — `{ count, unmatchedHeaders, missingColumns, coercionFailures }`; a cell that is not its column's type keeps its text and is reported (an unread boolean is not `false`) |
 | `exportToString(format, { selectionOnly? } \| { rows })` | `string \| Uint8Array`; format `'csv' \| 'tsv' \| 'json' \| 'xlsx'` (xlsx returns uncompressed bytes — synchronous). `rows`: export these rows with the visible columns |
 | `exportToBlob(format, options?)` | `Promise<Blob>` typed with the format's MIME; xlsx is DEFLATE-compressed |
 | `exportToFile(format, filename?, options?)` | `Promise<void>` — triggers a download (xlsx compressed); CSV/TSV start with a UTF-8 BOM unless `{ bom: false }`, and a text a spreadsheet would run (`=…`, `@…`, `+`/`-` before a non-number) gets an apostrophe unless `{ escapeFormulas: false }`; `importFromFile` takes it off |
+
+Reading a file without a table (`@iyulab/flex-table/export`): `readSheetFile(file, { encoding? })` → `{ headers, rows }` of
+texts, nothing matched; then `sheetToRows({ ...sheet, headers }, columns)` → `{ rows, report }`, with `headers` replaced by
+the labels of the columns the person picked (`''` leaves one out).
 
 A server-paged table holds one page. Export the list's whole result with
 `table.exportToFile('xlsx', 'x.xlsx', { rows: await source.fetchAll() })` — never the table's own rows there.
