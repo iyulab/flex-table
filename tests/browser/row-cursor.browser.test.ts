@@ -178,6 +178,17 @@ describe('cursor="row"', () => {
     } finally { after.remove(); }
   });
 
+  it('Option+Tab leaves too — Safari stops at buttons only with it', async () => {
+    table = mount();
+    await settle(table);
+    await userEvent.click(cell(1));
+    const key = new KeyboardEvent('keydown', { key: 'Tab', altKey: true, bubbles: true, composed: true, cancelable: true });
+    table.shadowRoot!.activeElement!.dispatchEvent(key);
+    await settle(table);
+    expect(key.defaultPrevented).toBe(false);
+    expect(table.activeCell).toMatchObject({ row: 1, col: 1 });
+  });
+
   it('with a cell cursor Tab goes to the next cell', async () => {
     table = mount('cell');
     await settle(table);

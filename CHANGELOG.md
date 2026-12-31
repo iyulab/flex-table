@@ -16,6 +16,8 @@
 
 ### Fixed
 
+- **`cursor="row"`: Option+Tab leaves the list**, as Tab does. It went through the cells of the row one by one, and in Safari that is the
+  key that reaches buttons and links.
 - **A `boolean` cell can be edited again.** Double click, Enter, F2 and Space on it did nothing; they flip the value, as documented,
   with `cell-edit-commit` and undo.
 - **A CSV that is not UTF-8 reads as text, not as broken characters.** Spreadsheet programs write a plain CSV in the encoding of
